@@ -1,0 +1,41 @@
+name: cashflow
+
+services:
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    init: true
+    restart: unless-stopped
+    environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - data:/data
+    networks: [default, dalam]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      start_period: 30s
+
+  # Pembaca nota lokal. Jaringannya tertutup, jadi foto tidak bisa keluar dari server ini.
+  ocr:
+    build: services/ocr
+    init: true
+    restart: unless-stopped
+    mem_limit: 1500m
+    networks: [dalam]
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "${PORT:-8080}:80"
+
+networks:
+  dalam:
+    internal: true
+
+volumes:
+  # Database dan backup. Jangan jalankan `docker compose down -v`: perintah itu menghapusnya.
+  data:

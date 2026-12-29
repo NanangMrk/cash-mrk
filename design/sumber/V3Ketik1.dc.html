@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ketik: Berapa?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0F6B57}a:hover{color:#0A4F40}
+button,a{transition:transform .12s}button:active,a:active{transform:scale(.97)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes drop{0%{transform:translateY(-46px);opacity:0}15%{opacity:1}45%,100%{transform:translateY(24px);opacity:0}}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}
+@keyframes hop{35%{transform:translateY(-20px) rotate(-4deg)}70%{transform:translateY(0) scale(1.06,.93)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 393px; height: 852px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF5; color: #1D3A31; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums"><div style="position: absolute; left: 0; top: 0; width: 100%; height: 252px; background: #DDF1E6; border-radius: 0 0 40px 40px; overflow: hidden"><svg width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0; opacity: 0.06"><defs><pattern id="k" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="#0E735A"><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(45 32.0 32.0)"></ellipse><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(135 32.0 32.0)"></ellipse><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(225 32.0 32.0)"></ellipse><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(315 32.0 32.0)"></ellipse><circle cx="32.0" cy="32.0" r="2.56"></circle></g></pattern></defs><rect width="100%" height="100%" fill="url(#k)"></rect></svg></div><div style="position: relative; height: 40px; flex: none; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: #1D3A31">
+<span>16.45</span>
+<svg width="46" height="16" viewBox="0 0 46 16" role="img" aria-label="Sinyal dan baterai" fill="#1D3A31"><path d="M1 13 13 2v11z"></path><rect x="21" y="3.5" width="20" height="9.5" rx="2.5" fill="none" stroke="#1D3A31" stroke-width="1.5"></rect><rect x="23" y="5.5" width="13" height="5.5" rx="1"></rect><rect x="42.5" y="6.5" width="2" height="3.5" rx="1"></rect></svg>
+</div><div style="position: relative; height: 56px; flex: none; padding: 0 16px; display: flex; align-items: center"><div style="flex: 1; display: flex; align-items: center"><a href="V3Beranda.dc.html" aria-label="Kembali" style="width: 48px; height: 48px; margin-left: -12px; display: flex; align-items: center; justify-content: center; color: #1D3A31"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Berapa?</h1></div><span style="font-size: 14px; font-weight: 600; color: #4F665D">1 dari 2</span></div>
+<div style="position: relative; height: 144px; flex: none; padding: 4px 16px 0; box-sizing: border-box"><div aria-live="polite" style="font-size: {{ size }}; line-height: 56px; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; color: {{ color }}">{{ amount }}</div>
+<div style="margin-top: 12px; padding: 4px; border-radius: 28px; background: #FFFFFF; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="2"><button type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="height: 48px; border: 0; border-radius: 24px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: {{ k.bg }}; color: {{ k.fg }}">{{ k.label }}</button></sc-for></div></div>
+<div style="flex: 1; padding: 0 16px; display: flex; align-items: flex-end"><div style="width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="12"><button type="button" onClick="{{ k.press }}" aria-label="{{ k.aria }}" style="height: 84px; padding-bottom: 4px; border: 0; border-radius: 28px; background: #FFFFFF; box-shadow: inset 0 -5px 0 #D9EADF, 0 0 0 1.5px #D9EADF; color: #1D3A31; font: inherit; font-size: 26px; font-weight: 700; cursor: pointer">{{ k.label }}</button></sc-for></div></div>
+<div style="flex: none; padding: 18px 16px 36px; display: flex"><a href="V3Ketik2.dc.html" style="flex: 1; height: 60px; box-sizing: border-box; padding-bottom: 4px; border-radius: 30px; background: #0E735A; box-shadow: inset 0 -5px 0 #0A5341; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px">Lanjut</a></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 393, "height": 852}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { kind: 'out', v: '50000' }; }
+
+renderVals() {
+const s = this.state, out = s.kind === 'out', txt = 'Rp' + (s.v || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+return { amount: (out ? '−' : '+') + txt, size: txt.length > 12 ? '34px' : '46px', color: out ? '#1D3A31' : '#0E735A',
+kinds: [['out', 'Uang keluar'], ['in', 'Uang masuk']].map(([id, label]) => ({ label, on: s.kind === id, bg: s.kind === id ? '#0E735A' : 'transparent', fg: s.kind === id ? '#FFFFFF' : '#4F665D', pick: () => this.setState({ kind: id }) })),
+keys: ['1','2','3','4','5','6','7','8','9','000','0','⌫'].map((label) => ({ label, aria: label === '⌫' ? 'Hapus satu angka' : label, press: () => this.setState((p) => ({ v: label === '⌫' ? p.v.slice(0, -1) : (p.v + label).replace(/^0+/, '').slice(0, 11) })) })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.DS_Store
+apps/api/src/generated/
+apps/api/data/
+# Foto nota asli
+nota-asli/
+# Kunci tanda tangan APK
+*.jks
+*.keystore
+keystore.properties
+*.apk
+# Catatan kerja, tidak perlu diunggah
+CLAUDE.md
+STATUS.md
+.claude/

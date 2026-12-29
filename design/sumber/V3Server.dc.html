@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sambungkan server</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0F6B57}a:hover{color:#0A4F40}
+button,a{transition:transform .12s}button:active,a:active{transform:scale(.97)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes drop{0%{transform:translateY(-46px);opacity:0}15%{opacity:1}45%,100%{transform:translateY(24px);opacity:0}}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}
+@keyframes hop{35%{transform:translateY(-20px) rotate(-4deg)}70%{transform:translateY(0) scale(1.06,.93)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 393px; height: 852px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF5; color: #1D3A31; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums"><div style="position: absolute; left: 0; top: 0; width: 100%; height: 396px; background: #DDF1E6; border-radius: 0 0 40px 40px; overflow: hidden"><svg width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0; opacity: 0.06"><defs><pattern id="k" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="#0E735A"><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(45 32.0 32.0)"></ellipse><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(135 32.0 32.0)"></ellipse><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(225 32.0 32.0)"></ellipse><ellipse cx="32.0" cy="15.36" rx="8.32" ry="13.44" transform="rotate(315 32.0 32.0)"></ellipse><circle cx="32.0" cy="32.0" r="2.56"></circle></g></pattern></defs><rect width="100%" height="100%" fill="url(#k)"></rect></svg></div><div style="position: relative; height: 40px; flex: none; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: #1D3A31">
+<span>16.45</span>
+<svg width="46" height="16" viewBox="0 0 46 16" role="img" aria-label="Sinyal dan baterai" fill="#1D3A31"><path d="M1 13 13 2v11z"></path><rect x="21" y="3.5" width="20" height="9.5" rx="2.5" fill="none" stroke="#1D3A31" stroke-width="1.5"></rect><rect x="23" y="5.5" width="13" height="5.5" rx="1"></rect><rect x="42.5" y="6.5" width="2" height="3.5" rx="1"></rect></svg>
+</div>
+<div style="position: relative; height: 356px; flex: none; box-sizing: border-box; padding: 28px 16px 0"><div style="font-size: 16px; line-height: 24px; font-weight: 700; color: #0E735A">Cashflow Keluarga</div><h1 style="margin: 4px 0 0; font-size: 34px; line-height: 42px; font-weight: 800; letter-spacing: -0.03em">Alamat servernya apa?</h1><div style="position: absolute; left: 16px; right: 16px; bottom: 40px"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative; z-index: 1; margin-bottom: -7px"><div style="display: flex; justify-content: center"><svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Celengan ayam" style="overflow: visible; ">
+<path d="M136 104 C138 58 160 26 186 30 C199 34 190 50 182 58 C170 74 168 92 170 118 Z" fill="#F8C14A"></path>
+<path d="M146 112 C152 76 176 56 194 64 C203 72 190 82 184 90 C176 100 174 112 172 126 Z" fill="#FFF3DC"></path>
+<path d="M150 124 C160 100 182 90 195 100 C200 110 188 114 180 124 C174 132 172 138 166 144 Z" fill="#7CC4A8"></path>
+<path d="M46 52 C38 34 54 26 60 38 C60 18 80 18 80 36 C88 24 102 36 92 54 Z" fill="#B8322A"></path>
+<path d="M38 82 C36 40 98 34 102 78 C106 98 126 96 144 92 C176 90 186 122 174 150 C162 180 130 188 100 187 C58 186 34 158 34 122 C34 106 38 96 38 82 Z" fill="#EE6247"></path>
+<path d="M36 138 C44 164 68 178 104 178 C138 178 162 166 177 138 C174 168 150 187 104 187 C64 187 40 166 36 138 Z" fill="#CC4631"></path>
+<ellipse cx="45" cy="101" rx="8" ry="12" fill="#B8322A"></ellipse>
+<path d="M43 70 Q26 72 18 82 Q30 90 44 90 Z" fill="#F8B32E"></path><path d="M22 82 Q33 82 43 80" stroke="#B9780E" stroke-width="2" fill="none" stroke-linecap="round"></path><g style="transform-origin: 66px 72px; animation: blink 4s infinite"><circle cx="66" cy="72" r="11" fill="#FFFFFF"></circle><circle cx="63" cy="73" r="6.5" fill="#1F2A25"></circle><circle cx="61" cy="70" r="2.2" fill="#FFFFFF"></circle></g>
+<ellipse cx="82" cy="90" rx="8" ry="5.5" fill="#FF9C80"></ellipse>
+<path d="M88 126 C104 104 146 108 158 126 C150 160 106 164 88 142 C84 137 84 131 88 126 Z" fill="#FFF3DC"></path>
+<ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(45 120 134)"></ellipse><ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(135 120 134)"></ellipse><ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(225 120 134)"></ellipse><ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(315 120 134)"></ellipse><circle cx="120" cy="134" r="4" fill="#F8C14A"></circle>
+<circle cx="97" cy="133" r="3.5" fill="#EE6247"></circle><circle cx="144" cy="131" r="3.5" fill="#EE6247"></circle>
+<rect x="114" y="90" width="30" height="7" rx="3.5" fill="#7A2118" transform="rotate(-4 129 94)"></rect>
+<g fill="#FFF3DC"><circle cx="60" cy="163" r="3"></circle><circle cx="76" cy="171" r="3"></circle><circle cx="94" cy="175" r="3"></circle><circle cx="112" cy="175" r="3"></circle><circle cx="130" cy="172" r="3"></circle><circle cx="147" cy="165" r="3"></circle></g>
+</svg></div><div style="display: flex; justify-content: center"><svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Celengan gajah" style="display: block; overflow: visible"><path d="M176 112 Q196 112 192 134" fill="none" stroke="#3F6FBD" stroke-width="7" stroke-linecap="round"></path>
+<rect x="66" y="146" width="36" height="42" rx="12" fill="#3F6FBD"></rect><rect x="138" y="146" width="36" height="42" rx="12" fill="#3F6FBD"></rect>
+<path d="M40 112 C22 120 18 142 24 156 C28 166 40 164 40 154" fill="none" stroke="#5C8FDD" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"></path>
+<ellipse cx="120" cy="124" rx="66" ry="54" fill="#5C8FDD"></ellipse><path d="M57 140 C70 174 168 174 184 138 C184 162 158 180 120 180 C84 180 60 164 57 140 Z" fill="#3F6FBD"></path>
+<circle cx="68" cy="90" r="42" fill="#5C8FDD"></circle>
+<ellipse cx="103" cy="86" rx="22" ry="31" fill="#3F6FBD" transform="rotate(-8 103 86)"></ellipse><ellipse cx="104" cy="88" rx="12" ry="20" fill="#A9C6F2" transform="rotate(-8 104 88)"></ellipse>
+<g style="transform-origin: 54px 84px; animation: blink 4.4s 0.8s infinite"><circle cx="54" cy="84" r="11" fill="#FFFFFF"></circle><circle cx="51" cy="85" r="6.5" fill="#1D3A31"></circle><circle cx="49" cy="82" r="2.200" fill="#FFFFFF"></circle></g><ellipse cx="68" cy="105" rx="8" ry="5.500" fill="#F59BB0"></ellipse>
+<ellipse cx="143" cy="130" rx="30" ry="22" fill="#FFF3DC"></ellipse><ellipse cx="143" cy="118" rx="6" ry="10.500" fill="#F0694C" transform="rotate(45 143 130)"></ellipse><ellipse cx="143" cy="118" rx="6" ry="10.500" fill="#F0694C" transform="rotate(135 143 130)"></ellipse><ellipse cx="143" cy="118" rx="6" ry="10.500" fill="#F0694C" transform="rotate(225 143 130)"></ellipse><ellipse cx="143" cy="118" rx="6" ry="10.500" fill="#F0694C" transform="rotate(315 143 130)"></ellipse><circle cx="143" cy="130" r="4" fill="#F7B733"></circle>
+<rect x="126" y="75" width="30" height="7" rx="3.500" fill="#244B87"></rect><g fill="#FFF3DC"><circle cx="84" cy="168" r="3"></circle><circle cx="102" cy="172" r="3"></circle><circle cx="120" cy="173" r="3"></circle><circle cx="138" cy="172" r="3"></circle><circle cx="156" cy="167" r="3"></circle></g></svg></div><div style="display: flex; justify-content: center"><svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Celengan ikan" style="display: block; overflow: visible"><path d="M146 116 C160 92 180 74 194 80 C202 92 184 108 184 118 C184 130 202 146 192 158 C176 162 158 142 146 124 Z" fill="#F0694C"></path>
+<path d="M74 72 C84 40 122 38 138 76 Z" fill="#F0694C"></path>
+<ellipse cx="98" cy="182" rx="38" ry="8" fill="#D98F14"></ellipse><rect x="80" y="160" width="36" height="22" fill="#D98F14"></rect>
+<ellipse cx="92" cy="118" rx="74" ry="54" fill="#F7B733"></ellipse><path d="M20 130 C36 166 146 168 164 130 C162 156 130 173 92 173 C54 173 24 156 20 130 Z" fill="#D98F14"></path>
+<path d="M19 122 Q30 128 38 121" fill="none" stroke="#8A5A05" stroke-width="4" stroke-linecap="round"></path>
+<g style="transform-origin: 48px 102px; animation: blink 4.4s 1.6s infinite"><circle cx="48" cy="102" r="11" fill="#FFFFFF"></circle><circle cx="45" cy="103" r="6.5" fill="#1D3A31"></circle><circle cx="43" cy="100" r="2.200" fill="#FFFFFF"></circle></g><ellipse cx="58" cy="125" rx="8" ry="5.500" fill="#FF9C80"></ellipse>
+<ellipse cx="112" cy="122" rx="32" ry="23" fill="#FFF3DC"></ellipse><ellipse cx="112" cy="110" rx="6" ry="10.500" fill="#0E735A" transform="rotate(45 112 122)"></ellipse><ellipse cx="112" cy="110" rx="6" ry="10.500" fill="#0E735A" transform="rotate(135 112 122)"></ellipse><ellipse cx="112" cy="110" rx="6" ry="10.500" fill="#0E735A" transform="rotate(225 112 122)"></ellipse><ellipse cx="112" cy="110" rx="6" ry="10.500" fill="#0E735A" transform="rotate(315 112 122)"></ellipse><circle cx="112" cy="122" r="4" fill="#F0694C"></circle>
+<rect x="90" y="71" width="30" height="7" rx="3.500" fill="#8A5A05"></rect><g fill="#FFF3DC"><circle cx="52" cy="156" r="3"></circle><circle cx="70" cy="162" r="3"></circle><circle cx="88" cy="164" r="3"></circle><circle cx="106" cy="163" r="3"></circle><circle cx="124" cy="158" r="3"></circle></g></svg></div></div><div aria-hidden="true" style="height: 14px; border-radius: 7px; background: #EDBE7C; box-shadow: inset 0 -5px 0 #CF9850; "></div></div></div>
+<div style="position: relative; flex: 1; padding: 24px 16px 0; display: flex; flex-direction: column; gap: 8px"><label for="srv" style="font-size: 14px; line-height: 20px; font-weight: 700; color: #1D3A31">Link server</label><input id="srv" type="url" inputmode="url" autocapitalize="none" value="{{ v }}" onChange="{{ set }}" aria-describedby="srvh" style="width: 100%; height: 60px; box-sizing: border-box; padding: 0 20px; border: 2px solid #7C968B; border-radius: 30px; background: #FFFFFF; color: #1D3A31; font: inherit; font-size: 16px; font-weight: 600">
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><p id="srvh" style="margin: 0; font-size: 14px; line-height: 20px; color: #4F665D">Pakai IP kalau satu WiFi, atau domain kalau dari luar rumah.</p></sc-if>
+<sc-if value="{{ local }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 24px; background: #FFF0CC; color: #5E3C00"><svg width="48" height="48" viewBox="0 0 200 200" role="img" aria-label="Celengan ayam" style="overflow: visible; ">
+<path d="M136 104 C138 58 160 26 186 30 C199 34 190 50 182 58 C170 74 168 92 170 118 Z" fill="#F8C14A"></path>
+<path d="M146 112 C152 76 176 56 194 64 C203 72 190 82 184 90 C176 100 174 112 172 126 Z" fill="#FFF3DC"></path>
+<path d="M150 124 C160 100 182 90 195 100 C200 110 188 114 180 124 C174 132 172 138 166 144 Z" fill="#7CC4A8"></path>
+<path d="M46 52 C38 34 54 26 60 38 C60 18 80 18 80 36 C88 24 102 36 92 54 Z" fill="#B8322A"></path>
+<path d="M38 82 C36 40 98 34 102 78 C106 98 126 96 144 92 C176 90 186 122 174 150 C162 180 130 188 100 187 C58 186 34 158 34 122 C34 106 38 96 38 82 Z" fill="#EE6247"></path>
+<path d="M36 138 C44 164 68 178 104 178 C138 178 162 166 177 138 C174 168 150 187 104 187 C64 187 40 166 36 138 Z" fill="#CC4631"></path>
+<ellipse cx="45" cy="101" rx="8" ry="12" fill="#B8322A"></ellipse>
+<path d="M43 70 Q26 72 18 82 Q30 90 44 90 Z" fill="#F8B32E"></path><path d="M22 82 Q33 82 43 80" stroke="#B9780E" stroke-width="2" fill="none" stroke-linecap="round"></path><g style="transform-origin: 66px 72px; animation: blink 4s infinite"><circle cx="66" cy="72" r="11" fill="#FFFFFF"></circle><circle cx="63" cy="73" r="6.5" fill="#1F2A25"></circle><circle cx="61" cy="70" r="2.2" fill="#FFFFFF"></circle></g>
+<ellipse cx="82" cy="90" rx="8" ry="5.5" fill="#FF9C80"></ellipse>
+<path d="M88 126 C104 104 146 108 158 126 C150 160 106 164 88 142 C84 137 84 131 88 126 Z" fill="#FFF3DC"></path>
+<ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(45 120 134)"></ellipse><ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(135 120 134)"></ellipse><ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(225 120 134)"></ellipse><ellipse cx="120" cy="121" rx="6.5" ry="11.049999999999999" fill="#0F6B57" transform="rotate(315 120 134)"></ellipse><circle cx="120" cy="134" r="4" fill="#F8C14A"></circle>
+<circle cx="97" cy="133" r="3.5" fill="#EE6247"></circle><circle cx="144" cy="131" r="3.5" fill="#EE6247"></circle>
+<rect x="114" y="90" width="30" height="7" rx="3.5" fill="#7A2118" transform="rotate(-4 129 94)"></rect>
+<g fill="#FFF3DC"><circle cx="60" cy="163" r="3"></circle><circle cx="76" cy="171" r="3"></circle><circle cx="94" cy="175" r="3"></circle><circle cx="112" cy="175" r="3"></circle><circle cx="130" cy="172" r="3"></circle><circle cx="147" cy="165" r="3"></circle></g>
+</svg><p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">localhost di HP berarti HP ini sendiri. Pakai IP server, contoh 192.168.1.10.</p></div></sc-if></div>
+<div style="flex: none; padding: 12px 16px 36px; display: flex"><sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><a href="V3Masuk.dc.html" style="flex: 1; height: 60px; box-sizing: border-box; padding-bottom: 4px; border-radius: 30px; background: #0E735A; box-shadow: inset 0 -5px 0 #0A5341; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px">Sambungkan</a></sc-if><sc-if value="{{ off }}" hint-placeholder-val="{{ false }}"><button type="button" disabled style="flex: 1; height: 60px; border: 0; border-radius: 30px; background: #D6DFD9; color: #4F5E57; font: inherit; font-size: 16px; font-weight: 700">Sambungkan</button></sc-if></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 393, "height": 852}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { v: 'http://192.168.1.10:8080' }; }
+
+renderVals() {
+const v = this.state.v.trim(), local = /localhost|127\.0\.0\.1/i.test(v), ok = !local && v.length > 3;
+return { v: this.state.v, set: (e) => this.setState({ v: e.target.value }), local, ok, off: !ok };
+}
+}
+</script>
+</body>
+</html>

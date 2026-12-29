@@ -1,0 +1,36 @@
+/* Sumber nilai: DESIGN.md bagian 4 dan mockup versi 3 */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./font/plus-jakarta-sans-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+}
+:root {
+  --bg: #FFFCF5;
+  --zone: #DDF1E6;
+  --surface: #FFFFFF;
+  --ink: #1D3A31;
+  --muted: #4F665D;
+  --line: #E3E9DF;
+  --field: #7C968B;
+  --primary: #0E735A;
+  --primary-dark: #0A5341;
+  --second-edge: #D3E3D9;
+  --key-edge: #D9EADF;
+  --danger: #A83420;
+  --warn-bg: #FFF0CC;
+  --warn-text: #5E3C00;
+  --budget-near-text: #7A4B00;
+
+  --coral: #F0694C;     --coral-dark: #C9482F;
+  --marigold: #F7B733;  --marigold-dark: #D98F14;
+  --blue: #5C8FDD;      --blue-dark: #3F6FBD;
+  --green: #2E9E7E;     --green-dark: #0E735A;
+  --pink: #E987A5;      --pink-dark: #C45E80;
+  --clay-cream: #FFF3DC;
+  --wood: #EDBE7C;      --wood-dark: #CF9850;
+
+  --radius-card: 24px;
+  --radius-zone: 40px;
+  --edge: inset 0 -5px 0;
+}

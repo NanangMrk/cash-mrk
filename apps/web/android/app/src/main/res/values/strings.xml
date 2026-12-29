@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">cash-mrk</string>
+    <string name="title_activity_main">cash-mrk</string>
+    <string name="package_name">id.keluarga.cashflow</string>
+    <string name="custom_url_scheme">id.keluarga.cashflow</string>
+</resources>

@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.env
+**/data
+**/*.apk
+apps/web/android
+apps/api/src/generated
+.git
+design/gambar
+design/mockup
+design/sumber
+design/hasil-cek
+nota-asli
+docs
