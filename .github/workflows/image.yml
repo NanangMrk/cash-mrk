@@ -1,8 +1,9 @@
-# Membangun image untuk Intel/AMD dan ARM setiap ada tag versi.
+# Membangun image untuk Intel/AMD dan ARM setiap ada tag versi, atau lewat tombol Run workflow.
 name: Image Docker
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
   packages: write
@@ -22,8 +23,8 @@ jobs:
       - name: Bangun dan unggah
         run: |
           bangun() {
-            docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$REPO/$1:$GITHUB_REF_NAME-${{ matrix.arch }}" "$2" &&
-            docker push "$REPO/$1:$GITHUB_REF_NAME-${{ matrix.arch }}"
+            docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$REPO/$1:$GITHUB_SHA-${{ matrix.arch }}" "$2" &&
+            docker push "$REPO/$1:$GITHUB_SHA-${{ matrix.arch }}"
           }
           bangun cash-mrk . & a=$!
           bangun cash-mrk-ocr services/ocr & b=$!
@@ -32,9 +33,11 @@ jobs:
     needs: bangun
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Satu nama untuk semua prosesor
         run: |
+          versi=$(jq -r .version apps/api/package.json)
           for n in cash-mrk cash-mrk-ocr; do
-            docker buildx imagetools create -t "$REPO/$n:latest" -t "$REPO/$n:${GITHUB_REF_NAME#v}" "$REPO/$n:$GITHUB_REF_NAME-amd64" "$REPO/$n:$GITHUB_REF_NAME-arm64"
+            docker buildx imagetools create -t "$REPO/$n:latest" -t "$REPO/$n:$versi" "$REPO/$n:$GITHUB_SHA-amd64" "$REPO/$n:$GITHUB_SHA-arm64"
           done

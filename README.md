@@ -424,7 +424,7 @@ Node.js 24, Express 5, Prisma 7, SQLite, React 19, Vite 8, Tailwind 4, Capacitor
 | Ubuntu 24.04 (ARM), tanpa Docker | Dicoba dari kosong: pasang, menyala otomatis setelah restart, pembaca nota lokal, akun baru, dan pemulihan |
 | Docker | Dipakai sehari-hari di Mac |
 | aaPanel | Belum dicoba. Langkahnya disusun dari [dokumentasi resminya](https://www.aapanel.com/docs/Function/Node.html) |
-| CasaOS | Belum dicoba |
+| CasaOS 0.4.15 | Belum dicoba lewat layarnya |
 | Windows, Debian, domain asli, Tailscale | Belum dicoba |
 
 Gambar layar memakai data contoh.

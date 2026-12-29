@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
-RUN npm ci -w apps/api --omit=dev --no-audit --no-fund
+RUN npm ci -w apps/api --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY apps/api apps/api
 RUN cd apps/api && npx prisma generate && mkdir /data && chown node /data
 COPY --from=web /app/apps/web/dist apps/web/dist
