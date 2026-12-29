@@ -49,7 +49,6 @@ Di perintah dan nama berkas kamu masih akan melihat kata `cashflow`. Itu nama te
 
 - Komputer atau VPS 64-bit (Intel/AMD atau ARM), RAM 2 GB, ruang kosong sekitar 10 GB. Pembaca nota lokal dibatasi 1,5 GB.
 - Internet saat memasang. Setelah itu server bisa berjalan di WiFi rumah saja.
-- Kalau repo ini privat, `git clone` meminta login: isi username GitHub, lalu [personal access token](https://github.com/settings/tokens) sebagai password-nya.
 
 ## Pasang di Ubuntu
 
