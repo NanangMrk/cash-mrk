@@ -221,7 +221,7 @@ export async function bisaBaca() {
   return m === 'lokal' || m === 'cadangan' || (m === 'ai' && await terpakai() < await batasNota());
 }
 
-const OCR = process.env.OCR_URL ?? 'http://ocr:3001';
+const OCR = process.env.OCR_URL || 'http://127.0.0.1:3001';
 async function bacaLokal(foto: Buffer, waktu: number) {
   try {
     const r = await fetch(OCR, { method: 'POST', body: new Uint8Array(foto), signal: AbortSignal.timeout(waktu) });

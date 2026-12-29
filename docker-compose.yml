@@ -1,13 +1,15 @@
-name: cashflow
+name: cash-mrk
 
 services:
-  api:
-    build: { context: ., dockerfile: apps/api/Dockerfile }
+  cash-mrk:
+    image: ghcr.io/nanangmrk/cash-mrk:latest
+    container_name: cash-mrk
     init: true
     restart: unless-stopped
     environment:
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      OCR_URL: http://cash-mrk-ocr:3001
+    ports:
+      - "8080:3000"
     volumes:
       - data:/data
     networks: [default, dalam]
@@ -17,25 +19,32 @@ services:
       start_period: 30s
 
   # Pembaca nota lokal. Jaringannya tertutup, jadi foto tidak bisa keluar dari server ini.
-  ocr:
-    build: services/ocr
+  cash-mrk-ocr:
+    image: ghcr.io/nanangmrk/cash-mrk-ocr:latest
+    container_name: cash-mrk-ocr
     init: true
     restart: unless-stopped
     mem_limit: 1500m
     networks: [dalam]
-
-  web:
-    build: { context: ., dockerfile: apps/web/Dockerfile }
-    restart: unless-stopped
-    depends_on:
-      api: { condition: service_healthy }
-    ports:
-      - "${PORT:-8080}:80"
 
 networks:
   dalam:
     internal: true
 
 volumes:
-  # Database dan backup. Jangan jalankan `docker compose down -v`: perintah itu menghapusnya.
+  # Database, foto nota, dan backup. Menghapus volume ini menghapus semuanya.
   data:
+    name: cashflow_data
+
+x-casaos:
+  architectures: [amd64, arm64]
+  main: cash-mrk
+  title:
+    en_us: cash-mrk
+  description:
+    en_us: Catat uang keluarga di server sendiri.
+  icon: https://raw.githubusercontent.com/NanangMrk/cash-mrk/main/docs/gambar/logo.png
+  category: Finance
+  port_map: "8080"
+  scheme: http
+  index: /

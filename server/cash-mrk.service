@@ -1,0 +1,14 @@
+[Unit]
+Description=cash-mrk
+After=network.target
+
+[Service]
+User=cashmrk
+WorkingDirectory=/opt/cash-mrk
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --env-file-if-exists=.env apps/api/src/index.ts
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,40 @@
+# Membangun image untuk Intel/AMD dan ARM setiap ada tag versi.
+name: Image Docker
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  packages: write
+env:
+  REPO: ghcr.io/nanangmrk
+jobs:
+  bangun:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Bangun dan unggah
+        run: |
+          bangun() {
+            docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$REPO/$1:$GITHUB_REF_NAME-${{ matrix.arch }}" "$2" &&
+            docker push "$REPO/$1:$GITHUB_REF_NAME-${{ matrix.arch }}"
+          }
+          bangun cash-mrk . & a=$!
+          bangun cash-mrk-ocr services/ocr & b=$!
+          wait $a && wait $b
+  gabung:
+    needs: bangun
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Satu nama untuk semua prosesor
+        run: |
+          for n in cash-mrk cash-mrk-ocr; do
+            docker buildx imagetools create -t "$REPO/$n:latest" -t "$REPO/$n:${GITHUB_REF_NAME#v}" "$REPO/$n:$GITHUB_REF_NAME-amd64" "$REPO/$n:$GITHUB_REF_NAME-arm64"
+          done

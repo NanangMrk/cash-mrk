@@ -1,7 +1,7 @@
 /** Mengembalikan database dan foto nota dari backup. Dijalankan saat `api` berhenti; langkahnya di README. */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { BERKAS_DB, FOLDER_DATA } from './berkas.ts';
+import { BERKAS_DB, FOLDER_DATA, PORT } from './berkas.ts';
 import { adalahFoto, daftarBackup, FOLDER_HARIAN, periksaDb } from './cadangan.ts';
 import { backup } from './siapkan-db.ts';
 
@@ -17,9 +17,9 @@ const sumber = nama.endsWith('.db') ? resolve(FOLDER_DATA, 'backup', nama) : joi
 if (!existsSync(sumber)) berhenti(`Backup "${nama}" tidak ada. Tidak ada yang diubah.`);
 
 // Mengganti database yang sedang dibuka merusak isinya.
-for (const alamat of ['http://api:3000', `http://localhost:${process.env.PORT ?? 3000}`])
+for (const alamat of ['http://cash-mrk:3000', `http://127.0.0.1:${PORT}`])
   if (await fetch(`${alamat}/api/health`, { signal: AbortSignal.timeout(3000) }).then(() => true, () => false))
-    berhenti('Server masih menyala. Hentikan dulu dengan: docker-compose stop api. Tidak ada yang diubah.');
+    berhenti('Server masih menyala. Hentikan dulu servernya. Tidak ada yang diubah.');
 
 const baru = `${BERKAS_DB}.pulih`;
 rmSync(baru, { force: true });
@@ -43,4 +43,4 @@ if (foto && existsSync(foto)) {
   // Foto yang lebih baru dibiarkan: belum tentu ada di tempat lain.
   for (const n of readdirSync(foto).filter(adalahFoto)) if (!existsSync(join(tujuan, n))) { copyFileSync(join(foto, n), join(tujuan, n)); kembali++; }
 }
-console.log(`Selesai: ${isi.akun} akun, ${isi.catatan} catatan, ${kembali} foto dikembalikan. Nyalakan lagi dengan: docker-compose start api`);
+console.log(`Selesai: ${isi.akun} akun, ${isi.catatan} catatan, ${kembali} foto dikembalikan. Sekarang nyalakan lagi servernya.`);

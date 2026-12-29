@@ -17,27 +17,35 @@ npm run cek-tampilan -- http://localhost:5173 01-server 01b-server-localhost 02-
 
 ## Merilis APK
 
-Nomor versinya sama untuk server, web, dan APK. Naikkan setiap merilis, contohnya ke 1.0.3:
+Nomor versinya sama untuk server, web, dan APK. Naikkan setiap merilis, contohnya ke 1.1.1:
 
 ```bash
-npm version 1.0.3 -w apps/api -w apps/web --no-git-tag-version
+npm version 1.1.1 -w apps/api -w apps/web --no-git-tag-version
 ```
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=/opt/homebrew/share/android-commandlinetools npm run rilis -w apps/web
 ```
 
-Unggah juga APK-nya ke halaman Releases di GitHub dengan tag `v1.0.3`. Perbarui server, lalu taruh APK-nya di sana. Jangan ganti nama berkasnya, karena versinya dibaca dari situ:
+Commit, lalu buat rilis di GitHub berisi APK-nya. Tag `v…` membuat GitHub membangun image Docker untuk Intel/AMD dan ARM (`.github/workflows/image.yml`):
 
 ```bash
-docker-compose up -d --build
+gh release create v1.1.1 apps/web/android/app/build/outputs/apk/release/cashflow-1.1.1-release.apk --title "cash-mrk 1.1.1" --notes "Isi perubahannya"
+```
+
+Setelah image-nya selesai, perbarui server dan taruh APK-nya di sana. Jangan ganti nama berkasnya, karena versinya dibaca dari situ:
+
+```bash
+docker-compose pull && docker-compose up -d
 ```
 
 ```bash
-docker-compose cp apps/web/android/app/build/outputs/apk/release/cashflow-1.0.3-release.apk api:/data/apk/
+docker cp apps/web/android/app/build/outputs/apk/release/cashflow-1.1.1-release.apk cash-mrk:/data/apk/
 ```
 
-Aplikasi di HP menampilkan "Versi 1.0.3 tersedia" di Beranda. HP yang belum punya aplikasinya: buka `http://IP-SERVER:8080/api/apk`, atau **Akun > Aplikasi Android** di browser.
+Mencoba image sebelum dirilis: `docker build -t ghcr.io/nanangmrk/cash-mrk .` dan `docker build -t ghcr.io/nanangmrk/cash-mrk-ocr services/ocr`, lalu `docker-compose up -d`.
+
+Aplikasi di HP menampilkan "Versi 1.1.1 tersedia" di Beranda. HP yang belum punya aplikasinya: buka `http://IP-SERVER:8080/api/apk`, atau **Akun > Aplikasi Android** di browser.
 
 Memperbarui selalu dipasang **di atas** aplikasi lama. Menghapus aplikasi berarti harus masuk lagi dan catatan yang belum terkirim hilang.
 
@@ -73,7 +81,7 @@ Persiapan: server menyala, akun sudah dibuat, HP dan server di WiFi yang sama. I
 5. Saat mengetik password, kolom dan tombol **Masuk** harus tetap terlihat di atas keyboard. Bagian atas tidak boleh tertutup jam atau kamera HP.
 6. Tutup aplikasi dari daftar aplikasi, buka lagi. Harus tetap masuk.
 7. Restart HP, buka lagi. Harus tetap masuk.
-8. Matikan server dengan `docker-compose stop`, lalu tekan **Cek lagi**. Harus "Offline", bukan keluar. Nyalakan lagi dengan `docker-compose start`; harus kembali "Tersambung".
+8. Matikan server dengan `docker stop cash-mrk`, lalu tekan **Cek lagi**. Harus "Offline", bukan keluar. Nyalakan lagi dengan `docker start cash-mrk`; harus kembali "Tersambung".
 9. Tekan **Ganti alamat server**, isi `https://DOMAIN`. Harus langsung "Tersambung" tanpa login ulang, karena servernya sama. Ulangi dengan WiFi dimatikan (data seluler).
 10. Pasang ulang APK yang sama tanpa uninstall. Harus tetap masuk.
 11. Tekan **Keluar**. Layar masuk muncul dengan alamat yang masih terisi.
@@ -173,8 +181,8 @@ Pembacanya jalan di container `ocr` dan butuh memori sekitar 1 GB.
 
 ## Uji di HP (tahap 6)
 
-1. Pasang APK rilis (lihat "Dari APK percobaan ke APK rilis"), lalu masuk. Di bawah layar Akun tertulis "Versi 1.0.2". Saldo dan catatan sama seperti sebelumnya.
+1. Pasang APK rilis (lihat "Dari APK percobaan ke APK rilis"), lalu masuk. Di bawah layar Akun tertulis "Versi 1.1.0". Saldo dan catatan sama seperti sebelumnya.
 2. Ulangi yang sering dipakai: Ketik, Foto nota, dan satu catatan dalam mode pesawat.
-3. Rilis 1.0.3 seperti di "Merilis APK". Di Beranda muncul "Versi 1.0.3 tersedia".
-4. Tekan **Unduh**, tetapi jangan dipasang dulu. Matikan server dengan `docker-compose stop`, buat satu catatan, lalu pasang APK 1.0.3 di atas yang lama. Harus tetap masuk, dan catatannya masih "Belum terkirim".
-5. Nyalakan server dengan `docker-compose start`. Catatan itu terkirim tepat satu.
+3. Rilis 1.1.1 seperti di "Merilis APK". Di Beranda muncul "Versi 1.1.1 tersedia".
+4. Tekan **Unduh**, tetapi jangan dipasang dulu. Matikan server dengan `docker stop cash-mrk`, buat satu catatan, lalu pasang APK 1.1.1 di atas yang lama. Harus tetap masuk, dan catatannya masih "Belum terkirim".
+5. Nyalakan server dengan `docker start cash-mrk`. Catatan itu terkirim tepat satu.

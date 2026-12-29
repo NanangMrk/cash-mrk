@@ -1,6 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
 import { buatAdminPertama, buatAkun, hashPasswordBaru, IsianSalah } from './akun.ts';
 import { pasangCatatan } from './catatan.ts';
 import { pasangNota } from './nota.ts';
@@ -10,6 +11,9 @@ import { db } from './db.ts';
 import type { User } from './generated/client.ts';
 import { cocokPassword, hashPassword, hashToken, tokenBaru } from './rahasia.ts';
 import paket from '../package.json' with { type: 'json' };
+
+/** Hasil `npm run build -w apps/web`. */
+const WEB = join(import.meta.dirname, '../../web/dist');
 
 /** Hash pembanding supaya username yang tidak ada tetap dijawab selama yang ada. */
 const HASH_KOSONG = await hashPassword(tokenBaru());
@@ -31,7 +35,7 @@ export async function buatApp() {
   });
 
   const app = express();
-  app.set('trust proxy', 1); // nginx di service web
+  app.set('trust proxy', 'loopback'); // hanya proxy di komputer yang sama; selain itu IP-nya bisa dipalsukan
   app.disable('x-powered-by');
   app.use('/api/nota', express.json({ limit: '5mb' })); // foto
   app.use(express.json({ limit: '100kb' }));
@@ -182,6 +186,10 @@ export async function buatApp() {
   pasangRilis(app, bagi);
 
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'tidak_ada' }); });
+
+  app.use('/assets', express.static(join(WEB, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
+  app.use(express.static(WEB, { cacheControl: false, setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); } }));
+  app.get('/{*jalur}', (_req, res) => { res.sendFile('index.html', { root: WEB, cacheControl: false, headers: { 'Cache-Control': 'no-cache' } }); });
   app.use((e: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
     if (e instanceof IsianSalah) res.status(400).json({ error: 'isian_salah', pesan: e.message });
     else {

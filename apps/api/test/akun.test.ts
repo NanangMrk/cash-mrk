@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { after, test } from 'node:test';
 
 const folder = mkdtempSync(join(tmpdir(), 'cashflow-uji-'));
-process.env.DATA_DIR = folder;
+process.env.DATA_DIR = relative('', folder); // relatif, seperti pemasangan tanpa Docker
 await (await import('../src/siapkan-db.ts')).siapkanDb();
 const { db } = await import('../src/db.ts');
 const server = (await (await import('../src/app.ts')).buatApp()).listen(0);

@@ -1,0 +1,15 @@
+[Unit]
+Description=Pembaca nota cash-mrk
+
+[Service]
+DynamicUser=yes
+ExecStart=/opt/cash-mrk-ocr/bin/python -u /opt/cash-mrk/services/ocr/app.py
+# Foto nota tidak bisa keluar dari komputer ini.
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=1500M
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

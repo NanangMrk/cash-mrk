@@ -19,10 +19,10 @@ const cadangkan = () => backupHarian(tanggalJakarta()).catch((e) => console.erro
 void cadangkan();
 setInterval(cadangkan, 3600_000).unref();
 
-const port = Number(process.env.PORT ?? 3000);
-const server = (await buatApp()).listen(port, (e) => {
+const { PORT, HOST } = await import('./berkas.ts');
+const server = (await buatApp()).listen(Number(PORT), HOST as string, (e) => {
   if (e) throw e;
-  console.log(`API menyala di port ${port}`);
+  console.log(`API menyala di port ${PORT}`);
 });
 
 process.on('SIGTERM', () => server.close(async () => {

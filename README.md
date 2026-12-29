@@ -4,7 +4,7 @@
 
 <p align="center">Catat uang keluarga di server sendiri. Foto notanya, periksa, simpan.<br>Tetap bisa mencatat walau internet mati.</p>
 
-<p align="center"><a href="https://github.com/NanangMrk/cash-mrk/releases/latest"><b>Unduh APK Android</b></a> · <a href="#pasang-di-ubuntu"><b>Pasang server</b></a> · <a href="#cara-pakai"><b>Cara pakai</b></a></p>
+<p align="center"><a href="https://github.com/NanangMrk/cash-mrk/releases/latest"><b>Unduh APK Android</b></a> · <a href="#pasang-server"><b>Pasang server</b></a> · <a href="#cara-pakai"><b>Cara pakai</b></a></p>
 
 <p align="center">
 <img src="docs/gambar/03-beranda.jpg" width="24%" alt="Beranda">
@@ -13,201 +13,226 @@
 <img src="docs/gambar/11-anggaran.jpg" width="24%" alt="Anggaran">
 </p>
 
-## Isi panduan
+## Pasang server
 
-| Memasang | Memakai | Merawat |
+Pilih yang sesuai dengan tempatmu:
+
+| Tempat | Caranya | Docker? |
 |---|---|---|
-| [Yang perlu disiapkan](#yang-perlu-disiapkan) | [Unduh dan pasang APK](#unduh-dan-pasang-apk) | [Perintah Docker](#perintah-docker) |
-| [Ubuntu](#pasang-di-ubuntu) | [Cara pakai](#cara-pakai) | [Memperbarui](#memperbarui) |
-| [aaPanel](#pasang-di-aapanel) | [Baca nota](#baca-nota) | [Backup dan pindah server](#backup-dan-pindah-server) |
-| [CasaOS](#pasang-di-casaos) | [Anggota keluarga](#menambah-anggota-keluarga) | [Kalau ada masalah](#kalau-ada-masalah) |
-| [Mac dan Windows](#pasang-di-mac-dan-windows) | [Dari luar rumah](#memakai-dari-luar-rumah) | [Mengembangkan](docs/pengembangan.md) |
+| [CasaOS](#casaos) | Tempel satu berkas, klik Install | Ya, diurus CasaOS |
+| [aaPanel](#aapanel) | Proyek Node.js dari panel | Tidak |
+| [Ubuntu atau Debian](#ubuntu-atau-debian) | Lewat terminal, menyala otomatis | Tidak |
+| [Windows atau Mac](#windows-atau-mac) | Untuk mencoba di komputer sendiri | Tidak |
+| [Docker biasa](#docker-biasa) | Satu berkas compose | Ya |
 
-## Pakai PHP versi berapa?
+**Pakai PHP versi berapa?** Tidak pakai PHP, dan tidak perlu MySQL. cash-mrk adalah aplikasi web Node.js 24 dengan database SQLite yang sudah termasuk. Karena itu, hosting yang hanya menyediakan PHP tidak bisa dipakai.
 
-**Tidak pakai PHP.** Tidak perlu memasang PHP, MySQL, atau Composer. Semua yang dibutuhkan sudah ada di dalam Docker, jadi di server kamu hanya memasang Docker.
+Siapkan komputer atau VPS 64-bit dengan RAM 2 GB. Di perintah dan nama berkas kamu masih akan melihat kata `cashflow`; itu nama teknisnya dan jangan diganti.
 
-| Bagian | Dibuat dengan |
-|---|---|
-| Server (API) | Node.js 24, Express 5.3, Prisma 7.10 |
-| Database | SQLite 3.53, satu berkas di volume Docker |
-| Halaman web | React 19, Vite 8, Tailwind 4, TypeScript 7, nginx 1.29 |
-| Baca nota lokal | Python 3.13, RapidOCR 3.10 |
-| Aplikasi Android | Capacitor 9, untuk Android 8.0 ke atas |
+### CasaOS
 
-```mermaid
-flowchart LR
-  A[HP Android dan browser] --> B[Container web]
-  B --> C[Container api]
-  C --> D[Container ocr<br>baca nota lokal]
-  C --> E[(Volume cashflow_data<br>database, foto, backup, APK)]
+1. Buka dasbor CasaOS, klik **+**, lalu **Install a customized app**.
+2. Klik tombol **Import** di kanan atas, buka tab **Docker Compose**, lalu tempel isi [docker-compose.yml](docker-compose.yml) ini:
+
+<details>
+<summary><b>Buka berkas untuk ditempel</b></summary>
+
+```yaml
+name: cash-mrk
+
+services:
+  cash-mrk:
+    image: ghcr.io/nanangmrk/cash-mrk:latest
+    container_name: cash-mrk
+    init: true
+    restart: unless-stopped
+    environment:
+      OCR_URL: http://cash-mrk-ocr:3001
+    ports:
+      - "8080:3000"
+    volumes:
+      - data:/data
+    networks: [default, dalam]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      start_period: 30s
+
+  # Pembaca nota lokal. Jaringannya tertutup, jadi foto tidak bisa keluar dari server ini.
+  cash-mrk-ocr:
+    image: ghcr.io/nanangmrk/cash-mrk-ocr:latest
+    container_name: cash-mrk-ocr
+    init: true
+    restart: unless-stopped
+    mem_limit: 1500m
+    networks: [dalam]
+
+networks:
+  dalam:
+    internal: true
+
+volumes:
+  # Database, foto nota, dan backup. Menghapus volume ini menghapus semuanya.
+  data:
+    name: cashflow_data
+
+x-casaos:
+  architectures: [amd64, arm64]
+  main: cash-mrk
+  title:
+    en_us: cash-mrk
+  description:
+    en_us: Catat uang keluarga di server sendiri.
+  icon: https://raw.githubusercontent.com/NanangMrk/cash-mrk/main/docs/gambar/logo.png
+  category: Finance
+  port_map: "8080"
+  scheme: http
+  index: /
 ```
 
-Di perintah dan nama berkas kamu masih akan melihat kata `cashflow`. Itu nama teknisnya. Jangan diganti, karena HP dan datanya mengenali server dari nama itu.
+</details>
 
-## Yang perlu disiapkan
+3. Klik **Submit**, lalu **Install**. Tunggu unduhannya selesai.
+4. Klik ikon ayam **cash-mrk** di dasbor, atau buka `http://IP-SERVER:8080`. Isi nama, username, dan password untuk admin pertama.
 
-- Komputer atau VPS 64-bit (Intel/AMD atau ARM), RAM 2 GB, ruang kosong sekitar 10 GB. Pembaca nota lokal dibatasi 1,5 GB.
-- Internet saat memasang. Setelah itu server bisa berjalan di WiFi rumah saja.
+Kalau port 8080 sudah dipakai, ganti angka `8080` yang di depan (`"8080:3000"`) sebelum Submit.
 
-## Pasang di Ubuntu
+> [!CAUTION]
+> Data keuanganmu ada di volume `cashflow_data`. Saat menghapus aplikasi dari CasaOS, jangan ikut menghapus datanya.
 
-Untuk Ubuntu 22.04, 24.04, atau 26.04. Ganti `IP-SERVER` dengan alamat servermu; di server, alamatnya terlihat dengan `hostname -I`.
+### aaPanel
 
-**1. Pasang Docker.** Lewati kalau `docker compose version` sudah menampilkan angka.
+Tanpa Docker. Tulisan menu bisa sedikit berbeda antar versi.
 
-```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl git
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list
-sudo apt-get update
-sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-```
+**1. Pasang Node.js 24.** Buka **Website > Node.js Project > Node version manager**, pasang versi 24, lalu pilih versi itu di **Command line ver** supaya bisa dipakai di Terminal.
 
-**2. Ambil cash-mrk.**
-
-```bash
-sudo git clone https://github.com/NanangMrk/cash-mrk.git /opt/cash-mrk
-cd /opt/cash-mrk
-sudo cp .env.example .env
-sudo chmod 600 .env
-```
-
-**3. Isi password admin.** Buka pengaturannya, isi `ADMIN_PASSWORD` dengan minimal 8 huruf, lalu simpan dengan Ctrl+O, Enter, Ctrl+X.
-
-```bash
-sudo nano .env
-```
-
-> [!WARNING]
-> **Di VPS, ganti juga `PORT=8080` menjadi `PORT=127.0.0.1:8080`.** Port yang dibuka Docker bisa melewati firewall `ufw`. Dengan isian ini, aplikasi hanya bisa dibuka lewat [domain https](#memakai-dari-luar-rumah). Di server rumah, biarkan `8080`.
-
-**4. Nyalakan.** Yang pertama butuh beberapa menit karena mengunduh dan membangun.
-
-```bash
-sudo docker compose up -d --build
-```
-
-**5. Cek.** Harus muncul tulisan yang memuat `"app":"cashflow"`.
-
-```bash
-curl http://localhost:8080/api/health
-```
-
-Dari HP atau laptop di WiFi yang sama, buka `http://IP-SERVER:8080`, lalu masuk dengan username `admin` dan password tadi. Setelah server dinyalakan ulang, aplikasinya menyala sendiri.
-
-**6. Taruh APK di server** (boleh dilewati). Dengan ini keluarga bisa mengunduh aplikasi dari server, dan HP memberi tahu kalau ada versi baru. Unduh APK dari [halaman Releases](https://github.com/NanangMrk/cash-mrk/releases/latest), kirim ke server, lalu:
-
-```bash
-sudo docker compose cp ~/cashflow-1.0.2-release.apk api:/data/apk/
-```
-
-Jangan ganti nama berkasnya, karena versinya dibaca dari situ.
-
-## Pasang di aaPanel
-
-aaPanel dipakai untuk memasang Docker serta mengurus domain dan https. Aplikasinya sendiri berjalan sebagai Docker, bukan sebagai situs PHP. Tulisan menu bisa sedikit berbeda antar versi.
-
-**1. Pasang aaPanel** kalau belum ada. Salin perintah untuk Ubuntu dari [panduan resminya](https://www.aapanel.com/docs/guide/quickstart.html) dan jalankan sebagai root.
-
-**2. Siapkan Docker.** Buka menu **Docker** dan ikuti ajakan memasangnya. Lalu cek di menu **Terminal**. Kalau perintah ini tidak dikenal, pakai [langkah 1 di bagian Ubuntu](#pasang-di-ubuntu).
-
-```bash
-docker compose version
-```
-
-**3. Ambil cash-mrk** lewat **Terminal**:
+**2. Ambil dan siapkan aplikasinya** di menu **Terminal**:
 
 ```bash
 git clone https://github.com/NanangMrk/cash-mrk.git /opt/cash-mrk
 cd /opt/cash-mrk
+npm run pasang
 cp .env.example .env
-chmod 600 .env
 sed -i 's/^PORT=.*/PORT=127.0.0.1:8080/' .env
-nano .env
+chown -R www:www /opt/cash-mrk
+chmod 600 .env
 ```
 
-> [!WARNING]
-> Jangan menaruhnya di `/www/wwwroot`. Isi folder itu bisa terbuka ke internet, termasuk berkas `.env`.
+**3. Isi password admin.** Buka `/opt/cash-mrk/.env` di menu **Files**, isi `ADMIN_PASSWORD` dengan minimal 8 huruf, lalu simpan.
 
-**4. Nyalakan.** Isi `ADMIN_PASSWORD`, simpan, lalu jalankan perintah ini. Tiga container `cashflow` akan terlihat di **Docker > Container**.
-
-```bash
-docker compose up -d --build
-```
-
-**5. Arahkan domain ke VPS.** Di tempat kamu membeli domain, buat catatan DNS jenis A, misalnya `uang.domainmu.com`, ke IP VPS. Buka port 80 dan 443 di firewall aaPanel dan di penyedia VPS.
-
-**6. Buat reverse proxy.** Buka **Website > Proxy Project > Add proxy > Default project**, lalu isi:
+**4. Tambah proyeknya.** Di **Node.js Project**, klik **Add Project > Default Project**:
 
 | Kolom | Isi |
 |---|---|
-| Domain name | `uang.domainmu.com` |
-| Target (URL address) | `http://127.0.0.1:8080` |
+| Path | `/opt/cash-mrk` |
+| Project Name | `cash-mrk` |
+| Run User | `www` |
+| Node.js runtime | versi 24 |
+| Pkg Manager | `npm` |
+| Install dependencies | jangan dicentang, sudah di langkah 2 |
+| Start command | `start` |
+| Project Port | `8080` |
 
-**7. Pasang https.** Klik domainnya, buka tab **SSL**, pilih **Let's Encrypt** dengan **File verification**, lalu ajukan. Setelah jadi, nyalakan pengalihan ke https dan buka `https://uang.domainmu.com`.
+**5. Pasang domain dan https.** Arahkan domainmu ke IP VPS lewat catatan DNS jenis A, dan buka port 80 dan 443. Lalu buka pengaturan proyeknya:
 
-## Pasang di CasaOS
+1. **Domain Manager**: tambahkan domainnya, misalnya `uang.domainmu.com`.
+2. **Mapping**: nyalakan.
+3. **SSL**: ajukan sertifikat Let's Encrypt.
+4. **Project config**: nyalakan pilihan supaya proyek ikut menyala bersama server.
 
-Pasang lewat terminal, bukan lewat **Install a customized app**. Layar itu cocok untuk aplikasi yang tinggal diunduh, sedangkan cash-mrk dibangun dari kodenya.
+Buka `https://uang.domainmu.com`, lalu masuk dengan username `admin`.
 
-**1. Pasang CasaOS** kalau belum ada. CasaOS menyarankan Debian 12; Ubuntu yang disebut didukung resmi hanya 20.04.
+> [!WARNING]
+> Jangan taruh aplikasinya di `/www/wwwroot`. Folder itu bisa terbuka ke internet, termasuk database dan berkas `.env`.
+
+### Ubuntu atau Debian
+
+Tanpa Docker.
+
+**1. Pasang Node.js 24 dan Git.**
 
 ```bash
-curl -fsSL https://get.casaos.io | sudo bash
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash
+sudo apt-get install -y nodejs git
 ```
 
-**2. Ambil cash-mrk.** Masuk ke server dengan `ssh user@IP-SERVER`, lalu:
+**2. Ambil dan siapkan aplikasinya.**
 
 ```bash
-sudo apt-get install -y git
-sudo git clone https://github.com/NanangMrk/cash-mrk.git /DATA/AppData/cash-mrk
-cd /DATA/AppData/cash-mrk
-sudo cp .env.example .env
+sudo git clone https://github.com/NanangMrk/cash-mrk.git /opt/cash-mrk
+sudo useradd --system --create-home cashmrk
+sudo chown -R cashmrk: /opt/cash-mrk
+cd /opt/cash-mrk
+sudo -u cashmrk -H npm run pasang
+sudo -u cashmrk cp .env.example .env
 sudo chmod 600 .env
+```
+
+**3. Isi password admin.** Isi `ADMIN_PASSWORD` dengan minimal 8 huruf, lalu simpan dengan Ctrl+O, Enter, Ctrl+X. Di VPS dengan domain, ganti juga `PORT` menjadi `127.0.0.1:8080`.
+
+```bash
 sudo nano .env
 ```
 
-**3. Nyalakan.** Isi `ADMIN_PASSWORD`. Kalau port 8080 sudah dipakai aplikasi lain, ganti `PORT`, misalnya `8090`. Lalu:
+**4. Nyalakan.** Setelah ini, aplikasinya ikut menyala setiap server dinyalakan.
 
 ```bash
-sudo docker compose up -d --build
+sudo cp server/cash-mrk.service /etc/systemd/system/
+sudo systemctl enable --now cash-mrk
 ```
 
-**4. Buka** `http://IP-SERVER:8080` dari perangkat di WiFi yang sama.
+**5. Buka** `http://IP-SERVER:8080` dari perangkat di WiFi yang sama. Alamat servernya terlihat dengan `hostname -I`. Untuk domain, lihat [Memakai dari luar rumah](#memakai-dari-luar-rumah).
 
-> [!WARNING]
-> Jangan ubah atau hapus container `cashflow` dari dasbor CasaOS. Perbarui dan hentikan lewat terminal, supaya susunan container dan volume datanya tidak berubah.
+### Windows atau Mac
 
-## Pasang di Mac dan Windows
+Server hanya hidup selama komputernya menyala.
 
-Cocok untuk mencoba. Server hanya hidup selama komputernya menyala.
-
-1. Pasang [Docker Desktop](https://docs.docker.com/get-started/get-docker/) dan [Git](https://git-scm.com/downloads), lalu buka Docker sampai siap.
-2. Ambil kodenya:
+1. Pasang [Node.js 24](https://nodejs.org/en/download) dan [Git](https://git-scm.com/downloads).
+2. Buka Terminal atau PowerShell, lalu jalankan:
 
 ```bash
 git clone https://github.com/NanangMrk/cash-mrk.git
 cd cash-mrk
+npm run pasang
+npm start
 ```
 
-3. Salin `.env.example` menjadi `.env` dan isi `ADMIN_PASSWORD`.
-4. Nyalakan, lalu buka `http://localhost:8080`. Dari HP di WiFi yang sama: `http://IP-KOMPUTER:8080`.
+3. Buka `http://localhost:3000` dan buat admin pertama. Dari HP di WiFi yang sama: `http://IP-KOMPUTER:3000`.
+
+Biarkan jendelanya terbuka. Untuk menghentikan, tekan Ctrl+C.
+
+### Docker biasa
+
+Simpan [docker-compose.yml](docker-compose.yml) di sebuah folder, lalu dari folder itu:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-Memakai Colima di Mac: jalankan `colima start` setiap Mac dinyalakan ulang. Kalau muncul "unknown command", tulis `docker-compose` dengan tanda hubung.
+Buka `http://IP-SERVER:8080` dan buat admin pertama.
+
+> [!WARNING]
+> Jangan pernah menjalankan `docker compose down -v`. Huruf `-v` menghapus semua catatan, foto nota, dan backup. Di VPS, tulis port-nya `"127.0.0.1:8080:3000"`, karena port yang dibuka Docker bisa melewati firewall `ufw`.
+
+### Pembaca nota lokal tanpa Docker
+
+Boleh dilewati. Tanpa ini, nota tetap bisa dibaca AI atau diisi sendiri. Di CasaOS dan Docker, pembacanya sudah termasuk. Untuk Ubuntu, Debian, dan aaPanel (di aaPanel, jalankan sebagai root tanpa `sudo`):
+
+```bash
+sudo apt-get install -y python3-venv
+sudo python3 -m venv /opt/cash-mrk-ocr
+sudo /opt/cash-mrk-ocr/bin/pip install -r /opt/cash-mrk/services/ocr/requirements.txt
+sudo cp /opt/cash-mrk/server/cash-mrk-ocr.service /etc/systemd/system/
+sudo systemctl enable --now cash-mrk-ocr
+```
+
+Lalu pilih **Lokal** di **Akun > Baca nota**.
 
 ## Memakai dari luar rumah
 
 Aplikasi HP menolak `http://` untuk alamat internet, karena password bisa terbaca di jalan. Pilih salah satu.
 
-**Domain dengan https.** Pengguna aaPanel cukup mengikuti langkah 5 sampai 7 di atas. Di Ubuntu 24.04 tanpa panel, pakai Caddy. Arahkan dulu domain ke IP server dan buka port 80 dan 443.
+**Domain dengan https.** Pengguna aaPanel cukup mengikuti langkah 5 di atas. Di Ubuntu 24.04 tanpa panel, pakai Caddy. Arahkan dulu domain ke IP server dan buka port 80 dan 443.
 
 ```bash
 sudo apt-get install -y caddy
@@ -226,7 +251,7 @@ Pindah alamat tidak perlu masuk lagi: buka **Akun > Ganti alamat server**. Selam
 APK-nya tidak ada di Play Store. Ada dua tempat mengunduh:
 
 - [Halaman Releases di GitHub](https://github.com/NanangMrk/cash-mrk/releases/latest)
-- Servermu sendiri, di `http://IP-SERVER:8080/api/apk` atau **Akun > Aplikasi Android** (setelah APK [ditaruh di server](#pasang-di-ubuntu))
+- Servermu sendiri, di `http://IP-SERVER:8080/api/apk`, kalau APK-nya [ditaruh di sana](#menaruh-apk-di-server)
 
 | 1. Unduh dan izinkan | 2. Isi alamat server | 3. Masuk | 4. Siap dipakai |
 |---|---|---|---|
@@ -235,6 +260,13 @@ APK-nya tidak ada di Play Store. Ada dua tempat mengunduh:
 
 > [!IMPORTANT]
 > Pasang versi baru **di atas** aplikasi lama, jangan dihapus dulu. Menghapus berarti harus masuk lagi, dan catatan yang belum terkirim hilang.
+
+### Menaruh APK di server
+
+Boleh dilewati. Dengan ini HP memberi tahu kalau ada versi baru, dan keluarga bisa mengunduh dari server. Jangan ganti nama berkasnya.
+
+- **Tanpa Docker:** taruh berkasnya di folder `/opt/cash-mrk/data/apk/`.
+- **CasaOS atau Docker:** `docker cp cashflow-1.1.0-release.apk cash-mrk:/data/apk/`
 
 iPhone belum punya aplikasinya, tetapi bisa memakai semuanya lewat Safari selama tersambung ke server.
 
@@ -266,7 +298,12 @@ Di laptop, buka alamat yang sama di browser. Tekan **N** untuk mencatat dengan c
 Masuk sebagai admin, buka **Akun > Anggota > Tambah anggota**. Mengatur anggaran, baca nota, dan backup hanya bisa dilakukan admin. Kalau semua admin lupa password, buat admin baru dari server:
 
 ```bash
-sudo docker compose exec api node src/buat-akun.ts ayah2 "Ayah" admin
+# Ubuntu atau Debian
+cd /opt/cash-mrk && sudo -u cashmrk -H npm run akun -- ayah2 "Ayah" admin
+# aaPanel
+cd /opt/cash-mrk && sudo -u www -H env "PATH=$PATH" npm run akun -- ayah2 "Ayah" admin
+# CasaOS atau Docker
+sudo docker exec -it cash-mrk node src/buat-akun.ts ayah2 "Ayah" admin
 ```
 
 ### Baca nota
@@ -282,57 +319,84 @@ Buka **Akun > Baca nota** sebagai admin. Coba dulu dengan **Tes dengan foto nota
 
 API key ditempel di halaman itu, disimpan terkunci di server, dan tidak pernah dikirim ke HP.
 
-## Perintah Docker
+## Merawat server
 
-Jalankan dari folder aplikasinya: `/opt/cash-mrk`, atau `/DATA/AppData/cash-mrk` di CasaOS.
+| Untuk apa | Ubuntu atau Debian | CasaOS atau Docker |
+|---|---|---|
+| Melihat keadaannya | `systemctl status cash-mrk` | `sudo docker ps` |
+| Melihat catatan kesalahan | `sudo journalctl -u cash-mrk -n 50` | `sudo docker logs --tail 50 cash-mrk` |
+| Menghentikan | `sudo systemctl stop cash-mrk` | `sudo docker stop cash-mrk` |
+| Menyalakan lagi | `sudo systemctl start cash-mrk` | `sudo docker start cash-mrk` |
 
-| Untuk apa | Perintah |
-|---|---|
-| Melihat keadaannya | `sudo docker compose ps` |
-| Melihat catatan kesalahan | `sudo docker compose logs --tail 50 api` |
-| Menghentikan | `sudo docker compose stop` |
-| Menyalakan lagi | `sudo docker compose start` |
-| Menerapkan `.env` yang diubah | `sudo docker compose up -d` |
+Di aaPanel, semuanya ada di **Website > Node.js Project**.
 
-> [!CAUTION]
-> Jangan pernah menjalankan `docker compose down -v`. Huruf `-v` menghapus semua catatan, foto nota, dan backup di dalamnya.
+### Memperbarui
 
-## Memperbarui
+Data dan pengaturan tidak tersentuh. Kalau bentuk database berubah, server membuat backup dulu.
+
+**Ubuntu atau Debian:**
 
 ```bash
-sudo git pull
-sudo docker compose up -d --build
+cd /opt/cash-mrk
+sudo -u cashmrk git pull
+sudo -u cashmrk -H npm run pasang
+sudo systemctl restart cash-mrk
 ```
 
-Berkas `.env` dan datanya tidak tersentuh. Kalau bentuk database berubah, server membuat backup dulu.
+**aaPanel**, di Terminal, lalu tekan **Restart** di proyeknya:
+
+```bash
+cd /opt/cash-mrk
+git config --global --add safe.directory /opt/cash-mrk
+git pull && npm run pasang
+chown -R www:www /opt/cash-mrk
+```
+
+**Docker biasa**, dari folder compose-nya:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+**CasaOS:** klik titik tiga di ikon cash-mrk, lalu pilih pembaruan.
 
 ## Backup dan pindah server
 
-Server membuat backup database dan foto nota setiap hari dan menyimpan 14 yang terakhir. Letaknya di disk yang sama dengan datanya, jadi salin ke tempat lain secara berkala. Ganti tanggalnya dengan yang ada di **Akun > Backup**:
+Server membuat backup database dan foto nota setiap hari dan menyimpan 14 yang terakhir. Letaknya di disk yang sama dengan datanya, jadi salin ke tempat lain secara berkala. Isinya semua catatan keluarga; simpan di tempat pribadi.
+
+**1. Salin dari server lama.** Ganti tanggalnya dengan yang ada di **Akun > Backup**.
 
 ```bash
-sudo docker compose exec -T api tar -C /data/backup/harian -cz 2026-12-30 > ~/cashflow-2026-12-30.tgz
+# Ubuntu, Debian, atau aaPanel
+sudo tar -C /opt/cash-mrk/data/backup/harian -czf ~/cashflow-2026-12-30.tgz 2026-12-30
+# CasaOS atau Docker
+sudo docker exec cash-mrk tar -C /data/backup/harian -cz 2026-12-30 > ~/cashflow-2026-12-30.tgz
 ```
 
-Berkas itu berisi semua catatan dan foto nota keluarga. Simpan di tempat pribadi.
+**2. Pulihkan di server baru.** Pasang dan nyalakan dulu seperti biasa. Semua yang dicatat setelah tanggal backup tidak ikut.
 
-**Memulihkan, atau pindah ke server baru.** Semua yang dicatat setelah tanggal backup tidak ikut.
-
-1. Hanya untuk server baru: pasang dan nyalakan dulu seperti biasa, lalu masukkan berkasnya.
+Ubuntu atau Debian:
 
 ```bash
-sudo docker compose exec -T api tar -C /data/backup/harian -xz < ~/cashflow-2026-12-30.tgz
+cd /opt/cash-mrk
+sudo cat ~/cashflow-2026-12-30.tgz | sudo -u cashmrk tar -C data/backup/harian -xz
+sudo systemctl stop cash-mrk
+sudo -u cashmrk -H npm run pulihkan -- 2026-12-30
+sudo systemctl start cash-mrk
 ```
 
-2. Hentikan, pulihkan, lalu nyalakan lagi.
+CasaOS atau Docker:
 
 ```bash
-sudo docker compose stop api
-sudo docker compose run --rm --no-deps api node src/pulihkan.ts 2026-12-30
-sudo docker compose start api
+sudo docker exec -i cash-mrk tar -C /data/backup/harian -xz < ~/cashflow-2026-12-30.tgz
+sudo docker stop cash-mrk
+sudo docker run --rm -v cashflow_data:/data ghcr.io/nanangmrk/cash-mrk node src/pulihkan.ts 2026-12-30
+sudo docker start cash-mrk
 ```
 
-3. Cocokkan saldo di Beranda. API key AI perlu diisi lagi di server baru, dan alamat di HP diganti lewat **Akun > Ganti alamat server**.
+Di aaPanel, hentikan proyeknya dari panel, jalankan perintah Ubuntu dengan pengguna `www` sebagai ganti `cashmrk`, lalu nyalakan lagi.
+
+**3. Cocokkan** saldo di Beranda. API key AI perlu diisi lagi di server baru, dan alamat di HP diganti lewat **Akun > Ganti alamat server**.
 
 Isi sebelum dipulihkan selalu disimpan sebagai `sebelum-pulih-….db`. Kalau salah pilih tanggal, ulangi langkah 2 dengan nama berkas itu.
 
@@ -342,20 +406,25 @@ Isi sebelum dipulihkan selalu disimpan sebagai `sebelum-pulih-….db`. Kalau sal
 |---|---|
 | HP tidak bisa menyambung | Buka `http://IP-SERVER:8080/api/health` di browser HP. Kalau tidak muncul, periksa WiFi, IP server, dan firewall. Jangan mengisi `localhost` di HP. |
 | "Dari luar rumah harus pakai https://" | Lihat [Memakai dari luar rumah](#memakai-dari-luar-rumah). |
-| "port is already allocated" | Ganti `PORT` di `.env`, misalnya `8090`, lalu `sudo docker compose up -d`. |
-| Domain menampilkan 502 | Cek `sudo docker compose ps`, dan pastikan target proxy `http://127.0.0.1:8080`. |
+| "address already in use" atau "port is already allocated" | Port-nya sudah dipakai. Ganti `PORT` di `.env`, atau angka depan `"8080:3000"` di compose. |
+| Domain menampilkan 502 | Aplikasinya belum menyala, atau port tujuannya bukan 8080. |
 | Foto nota gagal terkirim lewat domain | Batas unggah di proxy terlalu kecil. Di nginx, isi `client_max_body_size 5m;` atau lebih. |
 | Password di `.env` diganti, tetapi tidak berubah | Isian itu hanya dipakai saat belum ada akun. Ganti lewat **Akun > Ganti password**. |
 | APK tidak mau dipasang di atas yang lama | Tanda tangannya berbeda. Sebelum menghapus aplikasi lama, pastikan tertulis "Tersinkron". |
-| Nota lokal tidak terbaca | Pastikan container `ocr` menyala dan RAM server cukup. Totalnya tetap bisa diisi sendiri. |
+| Nota lokal tidak terbaca | Pastikan pembaca notanya terpasang dan menyala (`cash-mrk-ocr`), dan RAM server cukup. Totalnya tetap bisa diisi sendiri. |
+
+## Dibuat dengan
+
+Node.js 24, Express 5, Prisma 7, SQLite, React 19, Vite 8, Tailwind 4, Capacitor 9, dan RapidOCR untuk pembaca nota lokal. Cara mengembangkan dan merilis ada di [docs/pengembangan.md](docs/pengembangan.md).
 
 ## Yang sudah dan belum dicoba
 
 | Tempat | Keadaan |
 |---|---|
-| Ubuntu 24.04 (ARM) | Dicoba dari kosong di dalam container: Docker, pasang, perbarui, port tertutup, APK, backup, pemulihan, dan https lewat Caddy dengan sertifikat uji |
-| Mac dengan Colima | Dipakai sehari-hari |
-| aaPanel dan CasaOS | Belum dicoba. Langkahnya disusun dari dokumentasi resmi keduanya, sedangkan perintah Docker-nya sama dengan Ubuntu |
-| Prosesor Intel/AMD, Windows, domain asli, Tailscale | Belum dicoba |
+| Ubuntu 24.04 (ARM), tanpa Docker | Dicoba dari kosong: pasang, menyala otomatis setelah restart, pembaca nota lokal, akun baru, dan pemulihan |
+| Docker | Dipakai sehari-hari di Mac |
+| aaPanel | Belum dicoba. Langkahnya disusun dari [dokumentasi resminya](https://www.aapanel.com/docs/Function/Node.html) |
+| CasaOS | Belum dicoba |
+| Windows, Debian, domain asli, Tailscale | Belum dicoba |
 
 Gambar layar memakai data contoh.

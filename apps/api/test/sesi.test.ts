@@ -81,3 +81,11 @@ test('WAL aktif dan backup memuat data yang masih di WAL', async () => {
   assert.equal(asli.pragma('journal_mode', { simple: true }), 'wal');
   asli.close();
 });
+
+test('halaman web tidak menutupi API, dan aset yang hilang tidak dijawab dengan halaman', async () => {
+  const alamat = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const api = await fetch(`${alamat}/api/tidak-ada`);
+  assert.deepEqual([api.status, await api.json()], [404, { error: 'tidak_ada' }]);
+  assert.equal((await fetch(`${alamat}/assets/tidak-ada.js`)).status, 404);
+  assert.doesNotMatch(await (await fetch(`${alamat}/..%2f..%2fapi%2fpackage.json`)).text(), /"name": "api"/);
+});

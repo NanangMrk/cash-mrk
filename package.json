@@ -1,11 +1,15 @@
 {
-  "name": "cashflow",
+  "name": "cash-mrk",
   "private": true,
   "type": "module",
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
+    "pasang": "npm ci && npm run generate -w apps/api && npm run build -w apps/web",
+    "start": "node --env-file-if-exists=.env apps/api/src/index.ts",
+    "akun": "node --env-file-if-exists=.env apps/api/src/buat-akun.ts",
+    "pulihkan": "node --env-file-if-exists=.env apps/api/src/pulihkan.ts",
     "dev:api": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",
     "test": "npm test --workspaces",

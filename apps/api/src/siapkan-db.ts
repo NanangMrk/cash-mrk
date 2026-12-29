@@ -42,7 +42,8 @@ export async function siapkanDb() {
     const waktu = new Date().toISOString().replace(/[:.]/g, '-');
     console.log('Backup sebelum migrasi:', await backup(`sebelum-migrasi-${waktu}.db`));
   }
-  execFileSync('npx', ['prisma', 'migrate', 'deploy'], { cwd: AKAR, stdio: 'inherit' });
+  // DATA_DIR boleh relatif terhadap folder server dijalankan, sedangkan migrasi berjalan dari apps/api.
+  execFileSync('npx', ['prisma', 'migrate', 'deploy'], { cwd: AKAR, stdio: 'inherit', env: { ...process.env, DATA_DIR: FOLDER_DATA } });
   aktifkanWal();
 }
 

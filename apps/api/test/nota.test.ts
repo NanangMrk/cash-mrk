@@ -55,8 +55,8 @@ let kiriman: Kiriman[] = [];
 let ocr: () => Response = () => { throw new TypeError('fetch failed'); };
 let jawab: () => Response | Promise<Response> = () => { throw new Error('belum diatur'); };
 globalThis.fetch = (async (url: string, opsi: RequestInit) => {
+  if (String(url) === 'http://127.0.0.1:3001') return ocr();
   if (String(url).startsWith('http://127.0.0.1:')) return asli(url, opsi);
-  if (String(url) === 'http://ocr:3001') return ocr();
   kiriman.push({ url, headers: opsi.headers as Record<string, string>, body: JSON.parse(opsi.body as string) });
   return jawab();
 }) as typeof fetch;
