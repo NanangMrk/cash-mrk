@@ -32,7 +32,7 @@ Siapkan komputer atau VPS 64-bit dengan RAM 2 GB. Di perintah dan nama berkas ka
 ### CasaOS
 
 1. Buka dasbor CasaOS, klik **+**, lalu **Install a customized app**.
-2. Klik tombol **Import** di kanan atas, buka tab **Docker Compose**, lalu tempel isi [docker-compose.yml](docker-compose.yml) ini:
+2. Klik ikon panah masuk (**Import**) di kanan atas, di samping tanda silang. Di tab **Docker Compose**, tempel isi [docker-compose.yml](docker-compose.yml) ini:
 
 <details>
 <summary><b>Buka berkas untuk ditempel</b></summary>
@@ -51,7 +51,8 @@ services:
     ports:
       - "8080:3000"
     volumes:
-      - data:/data
+      # Database, foto nota, dan backup. Harus folder: layar CasaOS merusak volume bernama.
+      - /DATA/AppData/cash-mrk:/data
     networks: [default, dalam]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
@@ -71,11 +72,6 @@ networks:
   dalam:
     internal: true
 
-volumes:
-  # Database, foto nota, dan backup. Menghapus volume ini menghapus semuanya.
-  data:
-    name: cashflow_data
-
 x-casaos:
   architectures: [amd64, arm64]
   main: cash-mrk
@@ -92,13 +88,13 @@ x-casaos:
 
 </details>
 
-3. Klik **Submit**, lalu **Install**. Tunggu unduhannya selesai.
+3. Klik **Submit**, lalu **OK** di pemberitahuan yang muncul, lalu **Install**. Tunggu unduhannya selesai, sekitar 350 MB.
 4. Klik ikon ayam **cash-mrk** di dasbor, atau buka `http://IP-SERVER:8080`. Isi nama, username, dan password untuk admin pertama.
 
 Kalau port 8080 sudah dipakai, ganti angka `8080` yang di depan (`"8080:3000"`) sebelum Submit.
 
 > [!CAUTION]
-> Data keuanganmu ada di volume `cashflow_data`. Saat menghapus aplikasi dari CasaOS, jangan ikut menghapus datanya.
+> Data keuanganmu ada di folder `/DATA/AppData/cash-mrk`. Saat menghapus aplikasi dari CasaOS, jangan mencentang **Delete userdata**.
 
 ### aaPanel
 
@@ -212,7 +208,7 @@ docker compose up -d
 Buka `http://IP-SERVER:8080` dan buat admin pertama.
 
 > [!WARNING]
-> Jangan pernah menjalankan `docker compose down -v`. Huruf `-v` menghapus semua catatan, foto nota, dan backup. Di VPS, tulis port-nya `"127.0.0.1:8080:3000"`, karena port yang dibuka Docker bisa melewati firewall `ufw`.
+> Semua catatan, foto nota, dan backup ada di folder `/DATA/AppData/cash-mrk`. Jangan dihapus. Di Windows atau Mac, ganti folder itu menjadi `./data` di berkas compose-nya. Di VPS, tulis port-nya `"127.0.0.1:8080:3000"`, karena port yang dibuka Docker bisa melewati firewall `ufw`.
 
 ### Pembaca nota lokal tanpa Docker
 
@@ -358,7 +354,7 @@ chown -R www:www /opt/cash-mrk
 docker compose pull && docker compose up -d
 ```
 
-**CasaOS:** klik titik tiga di ikon cash-mrk, lalu pilih pembaruan.
+**CasaOS:** klik titik tiga di ikon cash-mrk, lalu pilih **Check then update**.
 
 ## Backup dan pindah server
 
@@ -390,7 +386,7 @@ CasaOS atau Docker:
 ```bash
 sudo docker exec -i cash-mrk tar -C /data/backup/harian -xz < ~/cashflow-2026-12-30.tgz
 sudo docker stop cash-mrk
-sudo docker run --rm -v cashflow_data:/data ghcr.io/nanangmrk/cash-mrk node src/pulihkan.ts 2026-12-30
+sudo docker run --rm --volumes-from cash-mrk ghcr.io/nanangmrk/cash-mrk node src/pulihkan.ts 2026-12-30
 sudo docker start cash-mrk
 ```
 
@@ -424,7 +420,7 @@ Node.js 24, Express 5, Prisma 7, SQLite, React 19, Vite 8, Tailwind 4, Capacitor
 | Ubuntu 24.04 (ARM), tanpa Docker | Dicoba dari kosong: pasang, menyala otomatis setelah restart, pembaca nota lokal, akun baru, dan pemulihan |
 | Docker | Dipakai sehari-hari di Mac |
 | aaPanel | Belum dicoba. Langkahnya disusun dari [dokumentasi resminya](https://www.aapanel.com/docs/Function/Node.html) |
-| CasaOS 0.4.15 | Belum dicoba lewat layarnya |
+| CasaOS 0.4.15 di Debian 12 (ARM) | Dicoba dari kosong lewat layarnya: tempel compose, pasang, admin pertama, restart, dan pemulihan |
 | Windows, Debian, domain asli, Tailscale | Belum dicoba |
 
 Gambar layar memakai data contoh.
