@@ -4,7 +4,7 @@
 
 <p align="center">Catat uang keluarga di server sendiri. Foto notanya, periksa, simpan.<br>Tetap bisa mencatat walau internet mati.</p>
 
-<p align="center"><a href="https://github.com/NanangMrk/cash-mrk/releases/latest"><b>Unduh APK Android</b></a> · <a href="#pasang-server"><b>Pasang server</b></a> · <a href="#cara-pakai"><b>Cara pakai</b></a></p>
+<p align="center"><a href="https://github.com/NanangMrk/cash-mrk/releases/latest"><b>Unduh APK Android</b></a> · <a href="#pasang-server"><b>Pasang server</b></a> · <a href="#casaos"><b>Compose untuk CasaOS</b></a> · <a href="#cara-pakai"><b>Cara pakai</b></a></p>
 
 <p align="center">
 <img src="docs/gambar/03-beranda.jpg" width="24%" alt="Beranda">
@@ -32,10 +32,7 @@ Siapkan komputer atau VPS 64-bit dengan RAM 2 GB. Di perintah dan nama berkas ka
 ### CasaOS
 
 1. Buka dasbor CasaOS, klik **+**, lalu **Install a customized app**.
-2. Klik ikon panah masuk (**Import**) di kanan atas, di samping tanda silang. Di tab **Docker Compose**, tempel isi [docker-compose.yml](docker-compose.yml) ini:
-
-<details>
-<summary><b>Buka berkas untuk ditempel</b></summary>
+2. Klik ikon panah masuk (**Import**) di kanan atas, di samping tanda silang. Di tab **Docker Compose**, tempel semua isi di bawah ini. Untuk menyalinnya, klik ikon salin di pojok kanan atas kotaknya.
 
 ```yaml
 name: cash-mrk
@@ -85,8 +82,6 @@ x-casaos:
   scheme: http
   index: /
 ```
-
-</details>
 
 3. Klik **Submit**, lalu **OK** di pemberitahuan yang muncul, lalu **Install**. Tunggu unduhannya selesai, sekitar 350 MB.
 4. Klik ikon ayam **cash-mrk** di dasbor, atau buka `http://IP-SERVER:8080`. Isi nama, username, dan password untuk admin pertama.
