@@ -257,7 +257,7 @@ APK-nya tidak ada di Play Store. Ada dua tempat mengunduh:
 Boleh dilewati. Dengan ini HP memberi tahu kalau ada versi baru, dan keluarga bisa mengunduh dari server. Jangan ganti nama berkasnya.
 
 - **Tanpa Docker:** taruh berkasnya di folder `/opt/cash-mrk/data/apk/`.
-- **CasaOS atau Docker:** `docker cp cashflow-1.1.0-release.apk cash-mrk:/data/apk/`
+- **CasaOS atau Docker:** `docker cp cashflow-1.2.0-release.apk cash-mrk:/data/apk/`
 
 iPhone belum punya aplikasinya, tetapi bisa memakai semuanya lewat Safari selama tersambung ke server.
 

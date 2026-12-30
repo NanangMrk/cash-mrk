@@ -61,3 +61,19 @@ export async function kecilkan(berkas: Blob) {
   g.close();
   return k.toDataURL('image/jpeg', 0.82);
 }
+
+/** Gambar pilihan pengguna untuk ikon dompet: seluruhnya masuk kotak 160 px, sisanya putih. */
+export async function ikonKotak(berkas: Blob) {
+  const g = await createImageBitmap(berkas, { imageOrientation: 'from-image' });
+  const k = document.createElement('canvas');
+  k.width = k.height = 160;
+  const skala = 160 / Math.max(g.width, g.height);
+  const [l, t] = [g.width * skala, g.height * skala];
+  const c = k.getContext('2d')!;
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, 160, 160);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(g, (160 - l) / 2, (160 - t) / 2, l, t);
+  g.close();
+  return k.toDataURL('image/jpeg', 0.85) as `data:image/jpeg;base64,${string}`;
+}

@@ -65,6 +65,21 @@ button:active { transform: scale(.97); }
   animation: blink 4s var(--jeda, 0s) infinite;
 }
 
+/* Hiasan celengan e-wallet dan bank. Hanya transform, supaya ringan di HP. */
+[class*='gerak-'] { transform-box: fill-box; transform-origin: 50% 100%; animation: 3s var(--jeda, 0s) ease-in-out infinite; }
+.gerak-koin { animation-name: g-koin; }
+.gerak-ayun { animation-name: g-ayun; }
+.gerak-ombak { animation-name: g-ombak; }
+.gerak-napas { animation-name: g-napas; }
+.gerak-putar { transform-origin: 50% 50%; animation: g-putar 7s var(--jeda, 0s) linear infinite; }
+.gerak-kilau { transform-origin: 50% 50%; animation-name: g-kilau; }
+@keyframes g-koin { 0%, 35%, 100% { transform: translateY(34px) } 55%, 80% { transform: translateY(0) } }
+@keyframes g-ayun { 0%, 50%, 100% { transform: rotate(0) } 10%, 30% { transform: rotate(-9deg) } 20%, 40% { transform: rotate(9deg) } }
+@keyframes g-ombak { 50% { transform: translateX(6px) scaleY(.78) } }
+@keyframes g-napas { 50% { transform: scale(1.03, .97) } }
+@keyframes g-putar { to { transform: rotate(360deg) } }
+@keyframes g-kilau { 50% { transform: scale(.55) rotate(45deg) } }
+
 @keyframes hop { 35% { transform: translateY(-20px) rotate(-4deg) } 70% { transform: translateY(0) scale(1.06, .93) } }
 .hop { animation: hop .5s ease-out; }
 .hop-kecil { animation: hop .45s ease-out; }

@@ -1,3 +1,4 @@
+import { MEREK, type IkonMerek } from './komponen/ikonDompet.ts';
 import { useState } from 'react';
 import { TidakTerjangkau, type Panggil } from './api.ts';
 import type { Sinkron } from './antrean.ts';
@@ -175,6 +176,8 @@ const periksa = {
   kini: KINI, contoh: notaContoh, panggil, onSegar: async () => {}, onKembali: kosong, onBuang: async () => {}, onSimpan: async () => {},
 };
 const tercatat = { toko: 'Toko Sumber Rejeki', dompet: data.dompet[0], lain: data.dompet.slice(1), nominal: 185_000, onSelesai: kosong, onFotoLagi: kosong };
+const dataMerek: Data = { ...data, dompet: (Object.keys(MEREK) as IkonMerek[]).map((h, i) => ({ id: h, nama: MEREK[h].nama, hewan: h, saldoAwal: 0, saldo: 250_000 * (i + 1), arsip: false })) };
+
 const LAYAR: Record<string, React.ReactNode> = {
   '04-foto-nota': <LayarFoto contoh={notaBayangan} onFoto={async () => {}} onKembali={kosong} />,
   '04b-membaca-nota': <LayarMembaca {...baca} hasil={{ toko: HASIL.toko, item: HASIL.item }} />,
@@ -237,6 +240,10 @@ const LAYAR: Record<string, React.ReactNode> = {
   ubah: <ContohKetik langkah="ubah" catatan="Bensin" />,
   rincian: <LayarRincian t={{ ...data.transaksi[0], milikku: false }} data={data} kini={KINI} onKembali={kosong} />,
   dompet: <LayarDompet data={lengkap} onBuka={kosong} onKembali={kosong} />,
+  'dompet-merek': <LayarDompet data={dataMerek} onBuka={kosong} onKembali={kosong} />,
+  'beranda-merek': <LayarBeranda {...utama} data={{ ...dataMerek, dompet: dataMerek.dompet.slice(0, 3) }} sapa="Sore" />,
+  'beranda-bank': <LayarBeranda {...utama} data={{ ...dataMerek, dompet: dataMerek.dompet.slice(5, 8) }} sapa="Sore" />,
+  'tersimpan-merek': <LayarTercatat {...tercatat} dompet={dataMerek.dompet[7]} lain={[dataMerek.dompet[0], dataMerek.dompet[8]]} />,
   'dompet-ubah': <LayarUbahDompet id="bank" data={data} {...alur} />,
   kategori: <LayarKategori data={{ ...data, kategori: data.kategori.map((k) => ({ ...k, arsip: k.nama === 'Hiburan' })) }} {...alur} />,
   'awal-bulan': <LayarAwalBulan data={{ ...data, awalBulan: { sekarang: 1, berikutnya: 25 } }} {...alur} onTersimpan={kosong} />,

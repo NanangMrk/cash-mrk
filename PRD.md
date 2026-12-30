@@ -157,7 +157,7 @@ API key disimpan terenkripsi di server dan tidak pernah dikirim balik ke web ata
 
 ### 5.5 Dompet
 
-Nama, hewan celengan, dan saldo awal. Saldo dihitung dari saldo awal ditambah semua transaksi, bukan angka yang diedit langsung. Kalau berbeda dengan uang asli, ada tombol "Sesuaikan saldo" yang mencatat selisihnya. Dompet yang sudah punya transaksi hanya bisa diarsipkan.
+Nama, ikon, dan saldo awal. Ikonnya hewan celengan, celengan e-wallet atau bank, atau gambar sendiri dari galeri. Saldo dihitung dari saldo awal ditambah semua transaksi, bukan angka yang diedit langsung. Kalau berbeda dengan uang asli, ada tombol "Sesuaikan saldo" yang mencatat selisihnya. Dompet yang sudah punya transaksi hanya bisa diarsipkan.
 
 ### 5.6 Anggaran per kategori
 
@@ -209,7 +209,7 @@ Kategori baru bisa dibuat langsung dari layar mencatat atau memeriksa nota tanpa
 |---|---|
 | `users` | nama, username, hash password, peran, aktif |
 | `devices` | user, nama perangkat, hash token, terakhir aktif, dicabut |
-| `wallets` | nama, hewan celengan, saldo awal, diarsipkan |
+| `wallets` | nama, ikon (nama bawaan atau gambar JPEG kecil), saldo awal, diarsipkan |
 | `categories` | nama, ikon, jenis (masuk/keluar), diarsipkan |
 | `transactions` | id dari HP, jenis, nominal, dompet, dompet tujuan, kategori, tanggal, catatan, pembuat, dihapus |
 | `receipts` | transaksi, berkas foto, status, mesin, toko, total terbaca, hasil mentah |

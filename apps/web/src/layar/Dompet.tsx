@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { pesanGalat, SesiBerakhir, type Panggil } from '../api.ts';
 import { rupiah, type Data } from '../catatan.ts';
-import { Celengan, HEWAN, type Hewan } from '../komponen/Celengan.tsx';
+import { Celengan, gambarSendiri, HEWAN, type Hewan } from '../komponen/Celengan.tsx';
+import { MEREK, type IkonMerek } from '../komponen/ikonDompet.ts';
+import { Ikon } from '../komponen/Ikon.tsx';
 import { Isian, Label, LayarFormulir, Peringatan } from '../komponen/Formulir.tsx';
 import { IsianRupiah } from '../komponen/IsianRupiah.tsx';
 import { BarisMenu, Kartu } from '../komponen/Kartu.tsx';
@@ -9,6 +11,14 @@ import { Lembar } from '../komponen/Lembar.tsx';
 import { KartuPilih, Kisi } from '../komponen/Pilihan.tsx';
 import { TombolTanahLiat } from '../komponen/TombolTanahLiat.tsx';
 import { ZoneJudul } from '../komponen/Zone.tsx';
+import { ikonKotak } from '../nota.ts';
+
+const GOLONGAN: [string, Hewan[]][] = [
+  ['Celengan', HEWAN],
+  ['E-wallet', ['gopay', 'dana', 'shopeepay', 'ovo', 'linkaja']],
+  ['Bank', ['bank', 'dbs', 'bca', 'jago', 'mandiri']],
+];
+const namaIkon = (h: Hewan) => MEREK[h as IkonMerek]?.nama ?? h[0].toUpperCase() + h.slice(1);
 
 export function LayarDompet({ data, onBuka, onKembali }: { data: Data; onBuka: (rute: string) => void; onKembali: () => void }) {
   const admin = data.user.role === 'admin';
@@ -38,12 +48,29 @@ export function LayarUbahDompet({ id, data, panggil, onSegar, onKembali }: {
   const d = data.dompet.find((x) => x.id === id);
   const [nama, setNama] = useState(d?.nama ?? '');
   const [hewan, setHewan] = useState<Hewan>(d?.hewan ?? HEWAN[data.dompet.length % HEWAN.length]);
+  const [sendiri, setSendiri] = useState(d && gambarSendiri(d.hewan) ? d.hewan : undefined);
+  const [galatGambar, setGalatGambar] = useState('');
+  const galeri = useRef<HTMLInputElement>(null);
   const [saldoAwal, setSaldoAwal] = useState(d?.saldoAwal ? String(d.saldoAwal) : '');
   const [asli, setAsli] = useState('');
   const [lembar, setLembar] = useState<'sesuaikan' | 'arsip'>();
   const [pesan, setPesan] = useState('');
   const [sibuk, setSibuk] = useState(false);
   const tutup = () => { setLembar(undefined); setAsli(''); };
+
+  async function pilihGambar(e: React.ChangeEvent<HTMLInputElement>) {
+    const berkas = e.target.files?.[0];
+    e.target.value = ''; // supaya berkas yang sama bisa dipilih lagi
+    if (!berkas) return;
+    setGalatGambar('');
+    try {
+      const g = await ikonKotak(berkas);
+      setSendiri(g);
+      setHewan(g);
+    } catch {
+      setGalatGambar('Gambarnya tidak bisa dibuka. Pilih gambar lain, misalnya JPG atau PNG.');
+    }
+  }
 
   async function simpan() {
     setSibuk(true);
@@ -66,8 +93,19 @@ export function LayarUbahDompet({ id, data, panggil, onSegar, onKembali }: {
     >
       <Label htmlFor="nama">Nama</Label>
       <Isian id="nama" autoCapitalize="words" autoComplete="off" maxLength={20} value={nama} onChange={(e) => setNama(e.target.value)} />
-      <h2 className="mt-[8px] text-[14px] leading-[20px] font-bold">Celengan</h2>
-      <Kisi>{HEWAN.map((h) => <KartuPilih key={h} gambar={<Celengan hewan={h} ukuran={56} />} nama={h[0].toUpperCase() + h.slice(1)} terpilih={h === hewan} onClick={() => setHewan(h)} />)}</Kisi>
+      {GOLONGAN.map(([judul, isi]) => (
+        <section key={judul} aria-label={judul} className="flex flex-col gap-[8px]">
+          <h2 className="mt-[8px] text-[14px] leading-[20px] font-bold">{judul}</h2>
+          <Kisi>{isi.map((h, i) => <KartuPilih key={h} gambar={<Celengan hewan={h} ukuran={56} jeda={i * 0.4} />} nama={namaIkon(h)} terpilih={h === hewan} onClick={() => setHewan(h)} />)}</Kisi>
+        </section>
+      ))}
+      <h2 className="mt-[8px] text-[14px] leading-[20px] font-bold">Gambar sendiri</h2>
+      <Kisi>
+        {sendiri && <KartuPilih gambar={<Celengan hewan={sendiri} ukuran={56} />} nama="Gambarku" terpilih={sendiri === hewan} onClick={() => setHewan(sendiri)} />}
+        <KartuPilih gambar={<span className="flex size-[56px] items-center justify-center text-primary"><Ikon nama="galeri" ukuran={32} /></span>} nama={sendiri ? 'Ganti' : 'Dari galeri'} terpilih={false} onClick={() => galeri.current?.click()} />
+      </Kisi>
+      <input ref={galeri} type="file" accept="image/*" hidden aria-label="Gambar ikon dompet" onChange={pilihGambar} />
+      {galatGambar && <Peringatan>{galatGambar}</Peringatan>}
       <Label htmlFor="saldo-awal" className="mt-[8px]">Saldo awal</Label>
       <IsianRupiah id="saldo-awal" nilai={saldoAwal} onUbah={setSaldoAwal} />
       <p className="text-[14px] leading-[20px] text-muted">Isi dompet sebelum catatan pertama di aplikasi ini.</p>

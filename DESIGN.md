@@ -94,6 +94,8 @@ Angka utama mengecil sampai 28 bila tidak muat satu baris. Nominal tidak pernah 
 
 **Satu dompet, satu celengan.** Ayam (coral), gajah (biru), dan ikan (marigold) sudah ada. Kura-kura, kelinci, dan kucing disiapkan untuk dompet berikutnya. Pengguna memilih hewannya saat membuat dompet, dan hewan itu tampil di mana pun dompet dipilih.
 
+**E-wallet dan bank** (GoPay, DANA, ShopeePay, OVO, LinkAja, Bank, DBS, BCA, Jago, Mandiri) memakai celengan orisinal berbentuk dompet atau gedung: warna dan namanya mengikuti merek, bukan logo resminya. Masing-masing punya satu hiasan yang bergerak pelan. Gambar sendiri tampil sebagai kotak bersudut bulat.
+
 **Ciri yang wajib sama:** badan bulat, alas lebih gelap, lubang koin di punggung, bidang krem berisi satu bunga kawung, deretan titik krem di bawah, satu mata terlihat, pipi merona, berdiri di rak kayu.
 
 **Ayam adalah juru bicara.** Ia muncul saat aplikasi bertanya atau memberi tahu.

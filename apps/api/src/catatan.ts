@@ -13,7 +13,9 @@ export type Bagi = (peran: 'semua' | 'admin', kerja: (req: Request<{ id: string 
 
 export const POLA_UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const NOMINAL_MAKS = 99_999_999_999;
-const HEWAN = ['ayam', 'gajah', 'ikan'];
+const HEWAN = ['ayam', 'gajah', 'ikan', 'gopay', 'dana', 'shopeepay', 'ovo', 'linkaja', 'bank', 'dbs', 'bca', 'jago', 'mandiri'];
+/** Gambar pilihan pengguna, sudah dikecilkan di perangkat. Hanya JPEG, supaya tidak ada SVG berisi skrip. */
+const GAMBAR_SENDIRI = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 const IKON = ['makan', 'belanja-dapur', 'belanja-campur', 'transport', 'listrik-air', 'internet-pulsa', 'rumah',
   'kesehatan', 'pendidikan', 'hiburan', 'sosial', 'lain-lain', 'gaji'];
 
@@ -33,6 +35,11 @@ function bacaNama(x: unknown, maks: number) {
 }
 function bacaPilihan(x: unknown, pilihan: string[], pesan: string) {
   if (typeof x !== 'string' || !pilihan.includes(x)) throw new IsianSalah(pesan);
+  return x;
+}
+function bacaIkonDompet(x: unknown) {
+  if (typeof x !== 'string' || !x.startsWith('data:')) return bacaPilihan(x, HEWAN, 'Pilih ikonnya dulu.');
+  if (x.length > 40_000 || !GAMBAR_SENDIRI.test(x)) throw new IsianSalah('Gambarnya tidak bisa dipakai. Pilih gambar lain.');
   return x;
 }
 function bacaRupiah(x: unknown, min: number) {
@@ -300,7 +307,7 @@ export function pasangCatatan(app: Express, bagi: Bagi, ringkas: (u: User) => ob
 
   const bacaDompet = (isi: Record<string, unknown> = {}) => ({
     name: bacaNama(isi.nama, 20),
-    animal: bacaPilihan(isi.hewan, HEWAN, 'Pilih celengannya dulu.'),
+    animal: bacaIkonDompet(isi.hewan),
     openingBalance: bacaRupiah(isi.saldoAwal, 0),
   });
   async function dompetAda(id: string) {

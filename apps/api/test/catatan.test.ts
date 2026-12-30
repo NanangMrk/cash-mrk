@@ -125,6 +125,16 @@ test('kategori: anggota boleh menambah, nama kembar ditolak, yang diarsipkan tid
   assert.equal((await minta(ibu, `transaksi/${x.id}`, { ...x, nominal: 1 })).status, 200, 'catatan lama tetap bisa diubah');
 });
 
+test('ikon dompet: merek dan gambar JPEG kecil diterima, selain itu ditolak', async () => {
+  const pasang = async (hewan: unknown) => (await minta(admin, 'dompet/kas', { nama: 'Kas', hewan, saldoAwal: 0 })).status;
+  const jpeg = `data:image/jpeg;base64,/9j/${'A'.repeat(400)}`;
+  for (const x of ['gopay', 'dana', 'shopeepay', 'ovo', 'linkaja', 'bank', 'dbs', 'bca', 'jago', 'mandiri', jpeg]) assert.equal(await pasang(x), 200, String(x).slice(0, 20));
+  assert.equal((await data()).dompet.find((d: { id: string }) => d.id === 'kas').hewan, jpeg);
+  for (const x of ['naga', undefined, 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/jpeg;base64,PHN2Zz4=', `${jpeg}" onerror="x`, `${jpeg}\n`, jpeg + 'A'.repeat(40_000)])
+    assert.equal(await pasang(x), 400, String(x).slice(0, 40));
+  assert.equal(await pasang('ayam'), 200);
+});
+
 test('dompet berisi tidak bisa diarsipkan', async () => {
   assert.equal((await minta(admin, 'dompet/kas/arsip', { arsip: true })).status, 400);
   await minta(admin, 'dompet', { nama: 'Tabungan', hewan: 'ayam', saldoAwal: 0 });
