@@ -12,7 +12,7 @@ process.env.DATA_DIR = folder;
 await (await import('../src/siapkan-db.ts')).siapkanDb();
 const { db } = await import('../src/db.ts');
 const { buatAkun } = await import('../src/akun.ts');
-const { backupHarian, buatBackup, daftarBackup } = await import('../src/cadangan.ts');
+const { backupHarian, buatBackup, daftarBackup, satuBerkas } = await import('../src/cadangan.ts');
 const server = (await (await import('../src/app.ts')).buatApp()).listen(0);
 after(async () => { server.close(); await db.$disconnect(); rmSync(folder, { recursive: true }); });
 
@@ -49,7 +49,7 @@ test('backup harian: database dan foto, sekali sehari, 14 terakhir', async () =>
   assert.deepEqual(readdirSync(harian).filter((n) => n.startsWith('.')), []);
 });
 
-test('halaman backup hanya untuk admin, dan databasenya tidak bisa diunduh', async () => {
+test('halaman backup hanya untuk admin', async () => {
   assert.deepEqual([(await minta('backup')).status, (await minta('backup', ibu)).status, (await minta('backup', ibu, {})).status], [401, 403, 403]);
   const { hariIni, backup } = await (await minta('backup', admin, {})).json();
   assert.equal(backup[0].tanggal, hariIni);
@@ -86,5 +86,9 @@ test('pulihkan: menolak saat server menyala, menyimpan isi sekarang, lalu mengem
   const simpanan = readdirSync(join(folder, 'backup')).find((n) => n.startsWith('sebelum-pulih'))!;
   assert.equal((await jalankan([simpanan], 1)).kode, 0);
   assert.deepEqual(namaAkun(), ['ayah', 'ibu', 'kakak'], 'pemulihan yang keliru bisa dibatalkan');
+  rmSync(foto('b'));
+  const unduhan = satuBerkas(tanggal)!;
+  assert.equal((await jalankan([unduhan], 1)).kode, 0);
+  assert.deepEqual([namaAkun(), readFileSync(foto('b'), 'utf8')], [['ayah', 'ibu'], 'isi b'], 'berkas hasil Unduh juga bisa dipulihkan lewat terminal');
   assert.deepEqual([readdirSync(folder).filter((n) => /pulih|-wal|-shm/.test(n)), readdirSync(join(harian, tanggal))], [[], ['cashflow.db', 'nota']], 'tidak ada berkas sisa');
 });

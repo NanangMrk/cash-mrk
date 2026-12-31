@@ -257,7 +257,7 @@ APK-nya tidak ada di Play Store. Ada dua tempat mengunduh:
 Boleh dilewati. Dengan ini HP memberi tahu kalau ada versi baru, dan keluarga bisa mengunduh dari server. Jangan ganti nama berkasnya.
 
 - **Tanpa Docker:** taruh berkasnya di folder `/opt/cash-mrk/data/apk/`.
-- **CasaOS atau Docker:** `docker cp cashflow-1.2.0-release.apk cash-mrk:/data/apk/`
+- **CasaOS atau Docker:** `docker cp cashflow-1.3.0-release.apk cash-mrk:/data/apk/`
 
 iPhone belum punya aplikasinya, tetapi bisa memakai semuanya lewat Safari selama tersambung ke server.
 
@@ -276,7 +276,7 @@ iPhone belum punya aplikasinya, tetapi bisa memakai semuanya lewat Safari selama
 | Tanpa internet | Dompet | Anggota | Backup |
 |---|---|---|---|
 | <img src="docs/gambar/beranda-offline.jpg" width="200" alt="Beranda saat offline"> | <img src="docs/gambar/dompet.jpg" width="200" alt="Dompet"> | <img src="docs/gambar/anggota.jpg" width="200" alt="Anggota"> | <img src="docs/gambar/backup.jpg" width="200" alt="Backup"> |
-| Catatan menunggu, lalu terkirim sendiri saat tersambung. | Tambah rekening atau e-wallet dan sesuaikan saldonya. | Tiap orang punya akun sendiri. | Dibuat tiap hari, atau tekan **Backup sekarang**. |
+| Catatan menunggu, lalu terkirim sendiri saat tersambung. | Tambah rekening atau e-wallet dan sesuaikan saldonya. | Tiap orang punya akun sendiri. | Dibuat tiap hari. Bisa diunduh dan dipulihkan. |
 
 Di laptop, buka alamat yang sama di browser. Tekan **N** untuk mencatat dengan cepat.
 
@@ -353,7 +353,19 @@ docker compose pull && docker compose up -d
 
 ## Backup dan pindah server
 
-Server membuat backup database dan foto nota setiap hari dan menyimpan 14 yang terakhir. Letaknya di disk yang sama dengan datanya, jadi salin ke tempat lain secara berkala. Isinya semua catatan keluarga; simpan di tempat pribadi.
+Server membuat backup database dan foto nota setiap hari dan menyimpan 14 yang terakhir. Letaknya di disk yang sama dengan datanya, jadi unduh dan simpan di tempat lain secara berkala.
+
+Semuanya ada di **Akun > Backup** (khusus admin):
+
+- **Unduh:** tekan tanggalnya, lalu **Unduh**. Hasilnya satu berkas `cash-mrk-….db` berisi semua catatan, foto nota, dan akun keluarga. Simpan di tempat pribadi.
+- **Pulihkan:** tekan tanggalnya, lalu **Pulihkan**. Untuk berkas yang pernah diunduh, pilih **Pulihkan dari berkas**. Semua catatan, anggota, dan password kembali seperti saat backup dibuat; yang dicatat sesudahnya tidak ikut.
+- **Batalkan pemulihan:** mengembalikan isi sebelum pemulihan terakhir.
+
+**Pindah server:** pasang cash-mrk di server baru, buat akun admin sementara, lalu **Pulihkan dari berkas**. Setelah itu masuk dengan akun dari server lama. API key AI perlu diisi lagi, dan alamat di HP diganti lewat **Akun > Ganti alamat server**.
+
+### Lewat terminal
+
+Dipakai kalau aplikasinya tidak bisa dibuka.
 
 **1. Salin dari server lama.** Ganti tanggalnya dengan yang ada di **Akun > Backup**.
 
@@ -416,6 +428,7 @@ Node.js 24, Express 5, Prisma 7, SQLite, React 19, Vite 8, Tailwind 4, Capacitor
 | Docker | Dipakai sehari-hari di Mac |
 | aaPanel | Belum dicoba. Langkahnya disusun dari [dokumentasi resminya](https://www.aapanel.com/docs/Function/Node.html) |
 | CasaOS 0.4.15 di Debian 12 (ARM) | Dicoba dari kosong lewat layarnya: tempel compose, pasang, admin pertama, restart, dan pemulihan |
+| Unduh dan pulihkan backup | Sudah lewat browser, termasuk pindah server dan 406 foto. Dari aplikasi di HP belum dicoba |
 | Windows, Debian, domain asli, Tailscale | Belum dicoba |
 
 Gambar layar memakai data contoh.

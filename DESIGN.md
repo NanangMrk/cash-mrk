@@ -186,7 +186,7 @@ Selisih sebagai angka utama, misalnya "Rp320.000 lebih hemat", dengan keterangan
 Sisa anggaran bulan ini di atas, lalu daftar kategori, yang paling mendesak paling atas. Batang `green` di bawah 80%, `marigold` 80–100%, `coral` bila lewat, selalu disertai teks "Sisa Rp…" atau "Lewat Rp…".
 
 ### 6.10 Akun
-Nama, peran, alamat server, status dan waktu sinkron terakhir. Menu: Dompet, Kategori, Transaksi berulang, Ganti password. Admin juga melihat Anggota, Awal bulan, dan Baca nota. **Keluar** di paling bawah, warna `danger`, dengan konfirmasi.
+Nama, peran, alamat server, status dan waktu sinkron terakhir. Menu: Dompet, Kategori, Transaksi berulang, Ganti password. Admin juga melihat Anggota, Awal bulan, Baca nota, dan Backup (unduh, pulihkan, batalkan pemulihan). **Keluar** di paling bawah, warna `danger`, dengan konfirmasi.
 
 ### 6.11 Awal bulan: "Bulanmu mulai tanggal berapa?"
 Tanggal terpilih sebagai angka utama, kisi 1–28 di bawahnya, lalu contoh langsung: "Periode berikutnya: 25 Jan–24 Feb". Tombol: **Simpan**.

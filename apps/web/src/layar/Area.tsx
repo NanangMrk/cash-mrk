@@ -77,8 +77,8 @@ function LembarNota({ id, lokal, panggil, onTutup }: { id: string; lokal?: Nota;
 }
 
 /** Layar setelah masuk. Rute memakai hash supaya tombol kembali HP dan browser berfungsi. */
-export function Area({ sesi, onBerakhir, onUser, onKeluar, onGantiServer }: {
-  sesi: Sesi; onBerakhir: () => void; onUser: (u: User) => void; onKeluar: () => void; onGantiServer?: () => void;
+export function Area({ sesi, onBerakhir, onPindahIsi, onUser, onKeluar, onGantiServer }: {
+  sesi: Sesi; onBerakhir: () => void; /** Backup dari server lain dipulihkan, jadi harus masuk lagi. */ onPindahIsi: (serverId: string) => void; onUser: (u: User) => void; onKeluar: () => void; onGantiServer?: () => void;
 }) {
   const rute = useSyncExternalStore(dengarHash, () => location.hash.slice(1));
   const [status, setStatus] = useState<StatusServer>('Memeriksa…');
@@ -455,7 +455,16 @@ export function Area({ sesi, onBerakhir, onUser, onKeluar, onGantiServer }: {
     if (rute === 'anggota') return <LayarAnggota panggil={panggil} onKembali={kembali} onBuka={buka} />;
     if (rute === 'anggota/tambah') return <LayarTambahAnggota panggil={panggil} onKembali={kembali} />;
     if (rute.startsWith('anggota/')) return <LayarDetailAnggota id={rute.slice(8)} panggil={panggil} onKembali={kembali} />;
-    if (rute === 'backup' && sesi.user.role === 'admin') return <LayarBackup panggil={panggil} onKembali={kembali} />;
+    if (rute === 'backup' && sesi.user.role === 'admin') return (
+      <LayarBackup
+        panggil={panggil} url={sesi.url} onKembali={kembali}
+        onPulih={(h) => {
+          if (!h.tetapMasuk) return onPindahIsi(h.serverId);
+          setKabar({ teks: `Backup dipulihkan, ${h.catatan} catatan.` });
+          void segarkan();
+        }}
+      />
+    );
     if (rute === 'akun') return <LayarAkun apk={APK ? versiBaru(data?.apk) : data?.apk} sesi={sesi} sinkron={sinkron} onPeriksa={() => { setStatus('Memeriksa…'); void segarkan(); }} onBuka={buka} onGantiServer={onGantiServer} onKeluar={() => { terpasang.current = false; void hapusLokal(pemilik).catch(() => {}).then(onKeluar); }} />;
     if (data) return layar(data);
     return (

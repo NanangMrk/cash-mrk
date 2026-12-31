@@ -18,7 +18,7 @@ export const pesanGalat = (e: unknown) =>
 
 /** Di APK lewat HTTP native (bebas aturan CORS dan konten campuran), di web memakai fetch biasa. */
 async function minta(url: string, method: 'GET' | 'POST', opsi: { token?: string; data?: object } = {}) {
-  const batas = url.includes('/api/nota') ? 60_000 : 15_000; // foto besar, dan membacanya butuh waktu
+  const batas = url.includes('/api/backup') ? 120_000 : url.includes('/api/nota') ? 60_000 : 15_000; // foto besar, dan membacanya butuh waktu
   try {
     const { status, data } = await CapacitorHttp.request({
       url,

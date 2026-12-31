@@ -99,6 +99,11 @@ export function App() {
     case 'tersambung': return (
       <Area
         sesi={k.sesi} onBerakhir={sesiHabis} onUser={segarkanUser}
+        onPindahIsi={async (serverId) => {
+          // ID server ikut dari backup-nya, jadi yang tersimpan di sini harus diganti juga.
+          await simpanServer({ url: k.sesi.url, serverId });
+          await berakhir('Backup sudah dipulihkan. Masuk dengan akun dari backup itu.');
+        }}
         onKeluar={() => {
           // Keluar tetap berhasil walau server mati; tokennya hilang dari perangkat ini.
           void panggil(k.sesi, 'logout', {}).catch(() => {});

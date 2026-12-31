@@ -8,7 +8,7 @@ import { bisaBaca } from './pembaca.ts';
 import { geserBulan, periodeNama, periodeSaat, tanggalMulai, type Aturan } from './periode.ts';
 import type { Prisma, User } from './generated/client.ts';
 
-export type Perangkat = { userId: string; user: User };
+export type Perangkat = { id: string; userId: string; user: User };
 export type Bagi = (peran: 'semua' | 'admin', kerja: (req: Request<{ id: string }>, res: Response, d: Perangkat) => Promise<unknown>) => RequestHandler<{ id: string }>;
 
 export const POLA_UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

@@ -88,6 +88,7 @@ cashflow/
 - Migrasi database berjalan otomatis saat `app` menyala, dan backup dibuat lebih dulu.
 - Backup database memakai perintah backup SQLite (`.backup`), bukan menyalin berkasnya, karena data terbaru bisa masih berada di berkas WAL.
 - Backup harian (database + foto) disimpan 14 hari terakhir. Cara memulihkannya ditulis di README dan diuji.
+- Admin bisa mengunduh backup sebagai satu berkas dan memulihkannya dari aplikasi, per tanggal atau dari berkas unduhan, tanpa mematikan server. Isi sebelumnya disimpan dulu, jadi pemulihan bisa dibatalkan. Di server yang sama, perangkat yang sedang masuk tetap masuk selama akunnya ada di backup itu.
 
 ## 5. Fitur
 
@@ -225,7 +226,7 @@ Nominal disimpan sebagai bilangan bulat rupiah (`BigInt` di Prisma), tanpa desim
 
 ## 7. Kebutuhan non-fungsional
 
-- **Keamanan:** password di-hash kuat, percobaan login dibatasi, foto nota hanya bisa dibuka setelah login, berkas database tidak bisa diakses lewat web.
+- **Keamanan:** password di-hash kuat, percobaan login dibatasi, foto nota hanya bisa dibuka setelah login, berkas database hanya bisa diunduh admin sebagai backup, lewat alamat acak yang berlaku 10 menit.
 - **Kecepatan:** Beranda tampil dari data HP dalam 1 detik, tanpa menunggu server.
 - **Kompatibilitas:** versi aplikasi diperiksa terhadap versi server. Aplikasi lama mendapat ajakan memperbarui dan antreannya tidak hilang.
 - **Rilis APK:** kunci penandatanganan sama untuk semua versi dan dicadangkan. Tanpa kunci itu APK baru tidak bisa menimpa yang lama.

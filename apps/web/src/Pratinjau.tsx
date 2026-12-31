@@ -105,9 +105,9 @@ const dataBerulang: Data = {
   ],
 };
 const berulang = (d: Data = dataBerulang) => <LayarBerulang data={d} kini={KINI} panggil={panggil} onSegar={async () => {}} onKembali={kosong} onKonfirmasi={kosong} />;
-const backup = (n: number, mulai = 29) => {
-  const isi: Cadangan = { hariIni: KINI, backup: Array.from({ length: n }, (_, i) => ({ tanggal: `2026-12-${String(mulai - i).padStart(2, '0')}`, ukuran: 1_430_000 - i * 9000, foto: 41 - i })) };
-  return <LayarBackup panggil={(async () => isi) as Panggil} onKembali={kosong} />;
+const backup = (n: number, mulai = 29, sebelumPulih?: string) => {
+  const isi: Cadangan = { sebelumPulih, hariIni: KINI, backup: Array.from({ length: n }, (_, i) => ({ tanggal: `2026-12-${String(mulai - i).padStart(2, '0')}`, ukuran: 1_430_000 - i * 9000, foto: 41 - i })) };
+  return <LayarBackup panggil={(async () => isi) as Panggil} url="" onKembali={kosong} onPulih={kosong} />;
 };
 const terkirim = { ...data, transaksi: data.transaksi.map((t) => ({ ...t, belumTerkirim: false })) };
 const pindah = cat(KINI, '', '', 300_000, 'bank', 'Ayah', { jenis: 'pindah', dompetTujuanId: 'kas', kategoriId: null });
@@ -224,6 +224,7 @@ const LAYAR: Record<string, React.ReactNode> = {
   'peringatan-anggaran': <>{laporan()}<KartuPeringatan p={peringatan()} onLihat={kosong} onTutup={kosong} /></>,
   backup: backup(14),
   'backup-telat': backup(3, 27),
+  'backup-pulih': backup(3, 29, '2026-12-29T02:10:00Z'),
   'laptop-backup': <DenganMenu rute="akun" admin>{backup(5)}</DenganMenu>,
   berulang: berulang(),
   'berulang-anggota': berulang({ ...dataBerulang, user: { ...sesi.user, role: 'anggota' }, berulang: dataBerulang.berulang!.slice(2) }),

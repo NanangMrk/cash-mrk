@@ -6,6 +6,7 @@ import { buatAdminPertama, buatAkun, hashPasswordBaru, IsianSalah } from './akun
 import { pasangCatatan } from './catatan.ts';
 import { pasangNota } from './nota.ts';
 import { pasangPembaca } from './pembaca.ts';
+import { sedangMemulihkan } from './pulih.ts';
 import { pasangRilis } from './rilis.ts';
 import { db } from './db.ts';
 import type { User } from './generated/client.ts';
@@ -30,18 +31,22 @@ const BATAS = {
 } as const;
 
 export async function buatApp() {
-  const { value: serverId } = await db.setting.upsert({
-    where: { key: 'server_id' }, update: {}, create: { key: 'server_id', value: randomUUID() },
-  });
+  await db.setting.upsert({ where: { key: 'server_id' }, update: {}, create: { key: 'server_id', value: randomUUID() } });
+  // Dibaca setiap kali, karena memulihkan backup dari server lain ikut membawa ID-nya.
+  const bacaServerId = async () => (await db.setting.findUniqueOrThrow({ where: { key: 'server_id' } })).value;
 
   const app = express();
   app.set('trust proxy', 'loopback'); // hanya proxy di komputer yang sama; selain itu IP-nya bisa dipalsukan
   app.disable('x-powered-by');
-  app.use('/api/nota', express.json({ limit: '5mb' })); // foto
+  app.use('/api', (_req, res, lanjut) => {
+    if (sedangMemulihkan()) res.status(503).json({ error: 'sedang_memulihkan' });
+    else lanjut();
+  });
+  app.use(['/api/nota', '/api/backup'], express.json({ limit: '5mb' })); // foto dan potongan backup
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', async (_req, res) => {
-    res.json({ app: 'cashflow', serverId, versi: paket.version, perluSetup: !(await db.user.count()) });
+    res.json({ app: 'cashflow', serverId: await bacaServerId(), versi: paket.version, perluSetup: !(await db.user.count()) });
   });
 
   async function masukkan(user: User, perangkat: unknown) {
@@ -92,7 +97,7 @@ export async function buatApp() {
       return d;
     }
     // serverId membuktikan 401 ini dari server kita, bukan dari proxy atau halaman WiFi.
-    res.status(401).json({ error: 'sesi_berakhir', serverId });
+    res.status(401).json({ error: 'sesi_berakhir', serverId: await bacaServerId() });
     return null;
   }
 
